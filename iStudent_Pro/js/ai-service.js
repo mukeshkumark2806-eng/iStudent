@@ -5,7 +5,7 @@
  * Handles automatic context injection and professional quota management.
  */
 
-const GATEWAY_URL = 'http://localhost:5000/api/ai';
+const GATEWAY_URL = '/api/ai';
 
 export const AI_SERVICE = {
   /**
