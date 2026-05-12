@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>iStudent - Neural Career Tree</title>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/template-ui.css">
+  <script src="https://d3js.org/d3.v7.min.js"></script>
+  <script type="module">
+    import { setupLogout, protectRoute } from './js/shared-auth.js';
+    protectRoute('student');
+    setupLogout('logoutBtn', 'index.html');
+  </script>
+  <style>
+    .tree-container {
+      height: calc(100vh - 240px);
+      background: rgba(0,0,0,0.3);
+      border-radius: 32px;
+      position: relative;
+      overflow: hidden;
+      border: 1px solid var(--surface-border);
+    }
+    .tree-overlay {
+      position: absolute; top: 32px; left: 32px; z-index: 10;
+      pointer-events: none;
+    }
+    .node circle {
+      fill: var(--bg-dark);
+      stroke: var(--accent);
+      stroke-width: 2px;
+      transition: all 0.3s;
+    }
+    .node:hover circle {
+      fill: var(--accent);
+      stroke-width: 4px;
+      filter: drop-shadow(0 0 10px var(--accent));
+    }
+    .node text {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 14px;
+      fill: #fff;
+      font-weight: 600;
+    }
+    .link {
+      fill: none;
+      stroke: rgba(255, 255, 255, 0.05);
+      stroke-width: 1.5px;
+    }
+  </style>
+</head>
+<body>
+  <div class="bg-grid"></div>
+  <div class="glow-orb-1"></div>
+  <div class="glow-orb-2"></div>
+
+  <div class="dashboard-container">
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <a href="index.html" style="display: flex; align-items: center; gap: 12px; text-decoration: none;">
+          <div style="width: 32px; height: 32px; border-radius: 8px; background: var(--gradient-blue); display: flex; align-items: center; justify-content: center; font-size: 16px; font-weight: 800; color: #08080f; font-family: 'Space Grotesk'">i</div>
+          <span class="logo-text">Student</span>
+        </a>
+      </div>
+      <div class="sidebar-content">
+        <a href="student-dashboard.html" class="sidebar-link"><i>🏠</i> <span>Dashboard</span></a>
+        <a href="ai-learning.html" class="sidebar-link"><i>🤖</i> <span>AI Coach</span></a>
+        <a href="roadmap.html" class="sidebar-link"><i>🗺️</i> <span>My Roadmap</span></a>
+        <a href="practice.html" class="sidebar-link"><i>💻</i> <span>Practice</span></a>
+        <a href="assessment.html" class="sidebar-link"><i>📝</i> <span>Assessments</span></a>
+        <a href="reality-check.html" class="sidebar-link"><i>👁️</i> <span>Reality Check</span></a>
+        <a href="career-tree.html" class="sidebar-link"><i>🌳</i> <span>Career Tree</span></a>
+        <a href="opportunity-hub.html" class="sidebar-link"><i>🎯</i> <span>Opportunity Hub</span></a>
+        <a href="growth-tracker.html" class="sidebar-link"><i>📈</i> <span>Growth Tracker</span></a>
+      </div>
+      <div style="padding: 32px; border-top: 1px solid var(--surface-border);">
+        <button id="logoutBtn" class="btn-secondary" style="width: 100%; border-color: rgba(255,255,255,0.05); font-size: 14px;">Sign Out</button>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <header style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 40px;">
+        <div class="fade-in">
+          <h1 class="display-font" style="font-size: 32px; font-weight: 800; margin-bottom: 8px;">Neural Architecture</h1>
+          <p style="color: var(--text-secondary);">Interactive mapping of skill nodes and specialization pathways.</p>
+        </div>
+        <div style="display: flex; align-items: center; gap: 24px;">
+          <div class="glass-panel fade-in" style="padding: 12px 24px; font-size: 13px; font-weight: 700; color: var(--text-muted); border-radius: 12px;">
+            SCROLL TO ZOOM • DRAG TO PAN
+          </div>
+          <div class="glass-panel fade-in" style="padding: 10px 20px; display: flex; align-items: center; gap: 12px; border-radius: 14px;">
+            <div style="text-align: right;">
+              <div id="studentNameTop" style="font-weight: 700; font-size: 13px;">Loading...</div>
+              <div style="font-size: 10px; color: var(--text-muted); font-weight: 800; text-transform: uppercase;">Authenticated</div>
+            </div>
+            <div id="avatarInitial" style="width: 36px; height: 36px; border-radius: 10px; background: var(--gradient-blue); display: flex; align-items: center; justify-content: center; color: #000; font-weight: 800; font-family: 'Space Grotesk'; font-size: 16px;">S</div>
+          </div>
+        </div>
+      </header>
+
+      <div class="tree-container fade-in">
+        <div style="padding: 32px;">
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 18px;">
+            <div class="glass-panel career-node" data-goal="AI/ML Engineer" style="padding: 22px; border-radius: 24px; min-height: 220px; display: flex; flex-direction: column; justify-content: space-between; cursor: pointer; transition: all 0.3s;">
+              <div>
+                <div style="font-size: 30px; margin-bottom: 14px;">🤖</div>
+                <div style="font-weight: 800; font-size: 16px; color: #fff; margin-bottom: 10px;">AI/ML Engineer</div>
+                <div style="font-size: 12px; color: #9ca3af; line-height: 1.5;">Build scalable machine learning systems and deploy intelligent applications.</div>
+              </div>
+              <div>
+                <div style="display: flex; justify-content: space-between; align-items: center; gap: 12; margin-top: 18px;">
+                  <span style="font-size: 12px; color: #60a5fa; font-weight: 700;">₹12–28 LPA</span>
+                  <span style="font-size: 10px; color: #9ca3af;">Demand 92%</span>
+                </div>
+                <div style="margin-top: 16px; display: grid; gap: 10px; font-size: 11px; color: #cbd5e1;">
+                  <div style="display: flex; justify-content: space-between; gap: 12;"><span>Next path</span><strong style="color:#fff;">Senior ML Engineer</strong></div>
+                  <div style="display: flex; justify-content: space-between; gap: 12;"><span>Core skill</span><strong style="color:#fff;">Python</strong></div>
+                </div>
+              </div>
+            </div>
+            <div class="glass-panel career-node" data-goal="Full Stack Developer" style="padding: 22px; border-radius: 24px; min-height: 220px; display: flex; flex-direction: column; justify-content: space-between; cursor: pointer; transition: all 0.3s;">
+              <div>
+                <div style="font-size: 30px; margin-bottom: 14px;">💻</div>
+                <div style="font-weight: 800; font-size: 16px; color: #fff; margin-bottom: 10px;">Full Stack Developer</div>
+                <div style="font-size: 12px; color: #9ca3af; line-height: 1.5;">Deliver end-to-end product features with frontend and backend mastery.</div>
+              </div>
+              <div>
+                <div style="display: flex; justify-content: space-between; align-items: center; gap: 12; margin-top: 18px;">
+                  <span style="font-size: 12px; color: #34d399; font-weight: 700;">₹10–26 LPA</span>
+                  <span style="font-size: 10px; color: #9ca3af;">Demand 93%</span>
+                </div>
+                <div style="margin-top: 16px; display: grid; gap: 10px; font-size: 11px; color: #cbd5e1;">
+                  <div style="display: flex; justify-content: space-between; gap: 12;"><span>Next path</span><strong style="color:#fff;">Tech Lead</strong></div>
+                  <div style="display: flex; justify-content: space-between; gap: 12;"><span>Core skill</span><strong style="color:#fff;">React</strong></div>
+                </div>
+              </div>
+            </div>
+            <div class="glass-panel career-node" data-goal="Data Scientist" style="padding: 22px; border-radius: 24px; min-height: 220px; display: flex; flex-direction: column; justify-content: space-between; cursor: pointer; transition: all 0.3s;">
+              <div>
+                <div style="font-size: 30px; margin-bottom: 14px;">📊</div>
+                <div style="font-weight: 800; font-size: 16px; color: #fff; margin-bottom: 10px;">Data Scientist</div>
+                <div style="font-size: 12px; color: #9ca3af; line-height: 1.5;">Turn data into insights and empower smarter business decisions.</div>
+              </div>
+              <div>
+                <div style="display: flex; justify-content: space-between; align-items: center; gap: 12; margin-top: 18px;">
+                  <span style="font-size: 12px; color: #60a5fa; font-weight: 700;">₹10–22 LPA</span>
+                  <span style="font-size: 10px; color: #9ca3af;">Demand 85%</span>
+                </div>
+                <div style="margin-top: 16px; display: grid; gap: 10px; font-size: 11px; color: #cbd5e1;">
+                  <div style="display: flex; justify-content: space-between; gap: 12;"><span>Next path</span><strong style="color:#fff;">Senior Data Scientist</strong></div>
+                  <div style="display: flex; justify-content: space-between; gap: 12;"><span>Core skill</span><strong style="color:#fff;">Statistics</strong></div>
+                </div>
+              </div>
+            </div>
+            <div class="glass-panel career-node" data-goal="Cyber Security" style="padding: 22px; border-radius: 24px; min-height: 220px; display: flex; flex-direction: column; justify-content: space-between; cursor: pointer; transition: all 0.3s;">
+              <div>
+                <div style="font-size: 30px; margin-bottom: 14px;">🛡️</div>
+                <div style="font-weight: 800; font-size: 16px; color: #fff; margin-bottom: 10px;">Cyber Security</div>
+                <div style="font-size: 12px; color: #9ca3af; line-height: 1.5;">Protect systems, hunt threats, and build resilient security frameworks.</div>
+              </div>
+              <div>
+                <div style="display: flex; justify-content: space-between; align-items: center; gap: 12; margin-top: 18px;">
+                  <span style="font-size: 12px; color: #f87171; font-weight: 700;">₹8–22 LPA</span>
+                  <span style="font-size: 10px; color: #9ca3af;">Demand 85%</span>
+                </div>
+                <div style="margin-top: 16px; display: grid; gap: 10px; font-size: 11px; color: #cbd5e1;">
+                  <div style="display: flex; justify-content: space-between; gap: 12;"><span>Next path</span><strong style="color:#fff;">Senior Pentester</strong></div>
+                  <div style="display: flex; justify-content: space-between; gap: 12;"><span>Core skill</span><strong style="color:#fff;">Ethical Hacking</strong></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Selection Modal -->
+      <div id="selectionModal" class="modal" style="display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.8); backdrop-filter: blur(10px); z-index: 1000; align-items: center; justify-content: center;">
+        <div class="glass-panel" style="max-width: 520px; width: 100%; padding: 40px; text-align: left;">
+          <h2 id="selectedGoalTitle" class="display-font" style="font-size: 26px; margin-bottom: 18px; color: #fff;">Recalibrate Trajectory?</h2>
+          <div id="selectedGoalDetails" style="color: #b8c7dc; font-size: 13px; line-height: 1.7; margin-bottom: 28px;">Select a career path to see detailed options and specialties.</div>
+          <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-bottom: 28px;">
+            <div id="selectedGoalStats" style="display: grid; gap: 10px;"></div>
+            <div id="selectedGoalSkills" style="display: grid; gap: 10px;"></div>
+          </div>
+          <div style="display: flex; gap: 16px;">
+            <button id="cancelSelection" class="btn-secondary" style="flex: 1;">Cancel</button>
+            <button id="confirmSelection" class="btn-primary" style="flex: 1;">Choose Path</button>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <style>
+    .career-node {
+      border: 1px solid rgba(255,255,255,0.08);
+      background: rgba(255,255,255,0.02);
+    }
+    .career-node:hover {
+      border-color: rgba(0, 148, 255, 0.35);
+      box-shadow: 0 18px 40px rgba(0, 148, 255, 0.15);
+      transform: translateY(-4px);
+    }
+    .career-node.active {
+      border-color: rgba(0, 148, 255, 0.6);
+      background: rgba(0, 148, 255, 0.08);
+    }
+  </style>
+
+  <script type="module" src="js/career-tree.js"></script>
+</body>
+</html>

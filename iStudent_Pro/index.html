@@ -1,0 +1,1584 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>iStudent — AI-Powered Career Intelligence</title>
+  <script src="https://unpkg.com/react@18/umd/react.production.min.js" crossorigin></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js" crossorigin></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.39.3/dist/umd/supabase.js"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <link rel="stylesheet" href="css/template-ui.css">
+  <style>
+    html { scroll-behavior: smooth; }
+    .hero-mockup {
+      margin-top: 80px;
+      width: 100%;
+      max-width: 1000px;
+      perspective: 1000px;
+    }
+    .hero-mockup-inner {
+      transform: rotateX(5deg);
+      transition: transform 0.5s ease;
+    }
+    .hero-mockup:hover .hero-mockup-inner {
+      transform: rotateX(0deg);
+    }
+    .feature-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 32px;
+      margin-top: 60px;
+    }
+    .nav-link.active {
+      color: var(--accent) !important;
+      position: relative;
+    }
+    .nav-link.active::after {
+      content: '';
+      position: absolute;
+      bottom: -4px;
+      left: 0;
+      width: 100%;
+      height: 2px;
+      background: var(--accent);
+      border-radius: 2px;
+    }
+    .social-icon {
+      transition: all 0.3s ease;
+      position: relative;
+    }
+    .social-icon:hover {
+      transform: translateY(-5px);
+      color: var(--accent) !important;
+      text-shadow: 0 0 15px var(--accent);
+    }
+    .toast {
+      position: fixed;
+      bottom: 40px;
+      right: 40px;
+      background: rgba(10, 10, 15, 0.9);
+      border: 1px solid var(--accent);
+      padding: 16px 24px;
+      border-radius: 12px;
+      color: #fff;
+      backdrop-filter: blur(10px);
+      z-index: 2000;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      animation: slideIn 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    @keyframes slideIn {
+      from { transform: translateX(100px); opacity: 0; }
+      to { transform: translateX(0); opacity: 1; }
+    }
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 5, 8, 0.85);
+      backdrop-filter: blur(15px);
+      z-index: 3000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 40px;
+      animation: modalFadeIn 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .modal-content {
+      background: rgba(15, 15, 20, 0.6);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 32px;
+      width: 100%;
+      max-width: 1100px;
+      max-height: 90vh;
+      overflow-y: auto;
+      position: relative;
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+      animation: modalScaleIn 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    @keyframes modalFadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+    @keyframes modalScaleIn {
+      from { opacity: 0; transform: scale(0.95) translateY(20px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .modal-close {
+      position: absolute;
+      top: 24px;
+      right: 24px;
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      z-index: 10;
+    }
+    .modal-close:hover {
+      background: rgba(255, 255, 255, 0.1);
+      transform: rotate(90deg);
+      color: var(--accent);
+    }
+    .vision-card {
+      background: rgba(255, 255, 255, 0.02);
+      border: 1px solid rgba(255, 255, 255, 0.05);
+      padding: 32px;
+      border-radius: 24px;
+      transition: all 0.3s ease;
+    }
+    .vision-card:hover {
+      background: rgba(255, 255, 255, 0.04);
+      border-color: var(--accent);
+      transform: translateY(-5px);
+    }
+    .showcase-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 24px;
+    }
+    .showcase-item {
+      aspect-ratio: 16/10;
+      border-radius: 20px;
+      overflow: hidden;
+      position: relative;
+      background: #000;
+      border: 1px solid rgba(255, 255, 255, 0.05);
+    }
+    .showcase-overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(transparent, rgba(0,0,0,0.8));
+      opacity: 0;
+      transition: opacity 0.3s ease;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      padding: 20px;
+    }
+    .showcase-item:hover .showcase-overlay {
+      opacity: 1;
+    }
+    .roadmap-line {
+      position: absolute;
+      width: 2px;
+      background: linear-gradient(to bottom, var(--accent), transparent);
+      z-index: 0;
+      animation: lineFlow 2s infinite linear;
+    }
+    @keyframes lineFlow {
+      0% { background-position: 0% 0%; }
+      100% { background-position: 0% 100%; }
+    }
+    .roadmap-node {
+      width: 50px;
+      height: 50px;
+      border-radius: 50%;
+      background: #08080f;
+      border: 2px solid rgba(255,255,255,0.1);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      z-index: 1;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+    .roadmap-node.active {
+      border-color: var(--accent);
+      box-shadow: 0 0 20px rgba(0, 229, 160, 0.3);
+    }
+    .roadmap-node:hover {
+      transform: scale(1.1);
+      border-color: var(--accent);
+    }
+    .practice-textarea {
+      width: 100%;
+      height: 100%;
+      background: transparent;
+      border: none;
+      color: #fff;
+      font-family: 'Fira Code', monospace;
+      font-size: 14px;
+      line-height: 1.6;
+      resize: none;
+      outline: none;
+      padding: 20px;
+    }
+    .preview-lock-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(5, 5, 8, 0.4);
+      backdrop-filter: blur(8px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 40px;
+      text-align: center;
+      z-index: 100;
+      border-radius: inherit;
+    }
+    .lock-card {
+      background: rgba(15, 15, 20, 0.8);
+      border: 1px solid var(--accent);
+      padding: 32px;
+      border-radius: 24px;
+      box-shadow: 0 0 30px rgba(0, 229, 160, 0.2);
+      max-width: 320px;
+      animation: modalScaleIn 0.5s ease;
+    }
+    .demo-chat-bubble {
+      padding: 12px 20px;
+      border-radius: 16px;
+      font-size: 14px;
+      max-width: 85%;
+      margin-bottom: 12px;
+    }
+    .demo-chat-user { background: rgba(255, 255, 255, 0.05); align-self: flex-start; }
+    .demo-chat-ai { background: rgba(0, 229, 160, 0.1); border: 1px solid rgba(0, 229, 160, 0.2); align-self: flex-end; }
+    .neon-pulse { animation: neonPulse 2s infinite alternate; }
+    @keyframes neonPulse {
+      from { box-shadow: 0 0 10px rgba(0, 229, 160, 0.2); }
+      to { box-shadow: 0 0 25px rgba(0, 229, 160, 0.5); }
+    }
+    .preview-hub-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 20px;
+    }
+    .preview-hub-card {
+      background: rgba(255, 255, 255, 0.02);
+      border: 1px solid rgba(255, 255, 255, 0.05);
+      padding: 24px;
+      border-radius: 20px;
+      transition: all 0.3s ease;
+      cursor: pointer;
+    }
+    .preview-hub-card:hover {
+      background: rgba(255, 255, 255, 0.05);
+      border-color: var(--accent);
+      transform: translateY(-5px);
+    }
+  </style>
+</head>
+<body>
+  <div class="bg-grid"></div>
+  <div class="glow-orb-1"></div>
+  <div class="glow-orb-2"></div>
+  
+  <div id="root"></div>
+
+  <script type="text/babel">
+    const { useState, useEffect, useRef } = React;
+    
+    // Safely initialize Supabase
+    let supabase = null;
+    try {
+      if (window.supabase) {
+        supabase = window.supabase.createClient(
+          'https://dzthjqrbclpqtlxjfdik.supabase.co',
+          'sb_publishable_hOEiuvBRCd5O3qx_H_1hRA_Hvpq9u3d'
+        );
+      }
+    } catch (e) {
+      console.error("Supabase initialization failed:", e);
+    }
+
+    // --- UTILS ---
+    const useScrollSpy = (ids, offset = 100) => {
+      const [activeId, setActiveId] = useState("");
+
+      useEffect(() => {
+        const handleScroll = () => {
+          const curPos = window.scrollY;
+          for (const id of ids) {
+            const el = document.getElementById(id);
+            if (el && el.offsetTop - offset <= curPos && el.offsetTop + el.offsetHeight - offset > curPos) {
+              setActiveId(id);
+              break;
+            }
+          }
+        };
+        window.addEventListener("scroll", handleScroll);
+        return () => window.removeEventListener("scroll", handleScroll);
+      }, [ids, offset]);
+
+      return activeId;
+    };
+
+    // --- COMPONENTS ---
+    const Modal = ({ isOpen, onClose, title, children }) => {
+      useEffect(() => {
+        const handleEsc = (e) => { if (e.key === 'Escape') onClose(); };
+        window.addEventListener('keydown', handleEsc);
+        return () => window.removeEventListener('keydown', handleEsc);
+      }, [onClose]);
+
+      if (!isOpen) return null;
+
+      return (
+        <div className="modal-overlay" onClick={onClose}>
+          <div className="modal-content" onClick={e => e.stopPropagation()}>
+            <button className="modal-close" onClick={onClose}><i className="fas fa-times"></i></button>
+            <div style={{ padding: '60px' }}>
+              <div style={{ marginBottom: '40px' }}>
+                <span style={{ color: 'var(--accent)', fontWeight: 800, fontSize: '14px', letterSpacing: '2px', textTransform: 'uppercase' }}>Intelligence OS</span>
+                <h2 style={{ fontSize: '48px', fontWeight: 800, color: '#fff', marginTop: '8px' }}>{title}</h2>
+              </div>
+              {children}
+            </div>
+          </div>
+        </div>
+      );
+    };
+
+    const Navbar = ({ onOpenModal }) => {
+      return (
+        <nav>
+          <div className="nav-inner" style={{ maxWidth: '1400px', margin: '0 auto', padding: '0 60px' }}>
+            <a href="index.html" style={{ display: "flex", alignItems: "center", gap: 12, textDecoration: "none" }}>
+              <div style={{
+                width: 36, height: 36, borderRadius: 10,
+                background: "linear-gradient(135deg, #00E5A0, #0094FF)",
+                display: "flex", alignItems: "center", justifyContent: "center",
+                fontSize: 18, fontWeight: 800, color: "#08080f", fontFamily: "'Space Grotesk', sans-serif"
+              }}>i</div>
+              <span className="logo-text" style={{ fontSize: 26 }}>
+                Student
+              </span>
+            </a>
+            
+            <div className="nav-links" style={{ position: 'absolute', left: '50%', transform: 'translateX(-50%)' }}>
+              <a href="#" onClick={(e) => { e.preventDefault(); onOpenModal('preview-hub'); }} className="nav-link" style={{ color: 'var(--accent)', fontWeight: 700 }}>Preview Modes ✨</a>
+              <a href="#" onClick={(e) => { e.preventDefault(); onOpenModal('features'); }} className="nav-link">Capabilities</a>
+              <a href="#" onClick={(e) => { e.preventDefault(); onOpenModal('vision'); }} className="nav-link">Our Vision</a>
+            </div>
+
+            <div style={{ display: "flex", gap: "16px", alignItems: "center" }}>
+              <a href="login.html" className="btn-primary" style={{ 
+                padding: '12px 28px', 
+                fontSize: '15px',
+                minWidth: '120px',
+                justifyContent: 'center'
+              }}>Sign In</a>
+              <a href="signup.html" className="btn-primary" style={{ 
+                padding: '12px 28px', 
+                fontSize: '15px',
+                minWidth: '120px',
+                justifyContent: 'center'
+              }}>
+                Sign Up
+              </a>
+            </div>
+          </div>
+        </nav>
+      );
+    };
+
+    const HeroSection = ({ onOpenModal }) => {
+      const handleLaunch = () => {
+        const user = localStorage.getItem('user');
+        if (user) {
+          window.location.href = 'student-dashboard.html';
+        } else {
+          window.location.href = 'signup.html';
+        }
+      };
+
+      return (
+        <section style={{ paddingTop: '200px', paddingBottom: '120px', textAlign: 'center' }}>
+          <div className="container">
+            <div className="fade-in">
+              <div style={{ 
+                display: 'inline-flex', alignItems: 'center', gap: '8px', 
+                background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.1)',
+                padding: '8px 20px', borderRadius: '20px', marginBottom: '40px' 
+              }}>
+                <span style={{ width: '10px', height: '10px', background: '#00E5A0', borderRadius: '50%', boxShadow: '0 0 15px #00E5A0' }}></span>
+                <span style={{ fontSize: '13px', fontWeight: '700', letterSpacing: '1.5px', color: '#ccc', fontFamily: "'Space Grotesk', sans-serif" }}>
+                  AI-POWERED CAREER INTELLIGENCE
+                </span>
+              </div>
+              <h1 style={{ fontSize: 'clamp(56px, 8vw, 110px)', fontWeight: 800, lineHeight: 1.05, marginBottom: '32px', letterSpacing: '-2px' }}>
+                Your Career. <br/><span className="text-gradient">Architected.</span>
+              </h1>
+              <p style={{ color: '#aaa', fontSize: 'clamp(18px, 2.5vw, 22px)', maxWidth: '800px', margin: '0 auto 60px', lineHeight: 1.6, fontWeight: 400 }}>
+                Master the job market with data-driven precision. iStudent orchestrates your professional trajectory through neural-linked roadmaps and real-time market diagnostics.
+              </p>
+              
+              <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '32px' }}>
+                <div style={{ display: 'flex', gap: '20px', flexWrap: 'wrap', justifyContent: 'center' }}>
+                  <button onClick={handleLaunch} className="btn-primary" style={{ padding: '20px 48px', fontSize: '20px' }}>
+                    Launch Intelligence Suite <span style={{ marginLeft: '8px' }}>→</span>
+                  </button>
+                  <button onClick={() => onOpenModal('preview-hub')} className="btn-secondary neon-pulse" style={{ padding: '20px 40px', fontSize: '18px', background: 'rgba(0, 229, 160, 0.05)', borderColor: 'var(--accent)' }}>
+                    Explore Preview Modes ✨
+                  </button>
+                </div>
+                <p style={{ color: 'var(--text-muted)', fontSize: '14px', fontWeight: 500, maxWidth: '500px' }}>
+                  Experience the system in real-time. No registration required for exploration.
+                </p>
+              </div>
+
+              {/* Futuristic Dashboard Mockup */}
+              <div className="hero-mockup floating" style={{ maxWidth: '1200px', margin: '100px auto 0' }}>
+                <div className="glass-panel hero-mockup-inner" style={{ padding: '48px', textAlign: 'left' }}>
+                  <div style={{ display: 'flex', gap: '8px', marginBottom: '32px' }}>
+                    <div style={{ width: '12px', height: '12px', borderRadius: '50%', background: '#FF5F56' }}></div>
+                    <div style={{ width: '12px', height: '12px', borderRadius: '50%', background: '#FFBD2E' }}></div>
+                    <div style={{ width: '12px', height: '12px', borderRadius: '50%', background: '#27C93F' }}></div>
+                  </div>
+                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '24px' }}>
+                    <div className="card">
+                      <div className="stat-label">Placement Readiness</div>
+                      <div className="stat-value text-gradient">87%</div>
+                      <div style={{ height: '4px', background: 'rgba(255,255,255,0.05)', borderRadius: '2px', marginTop: '12px' }}>
+                        <div style={{ width: '87%', height: '100%', background: '#00E5A0', borderRadius: '2px' }}></div>
+                      </div>
+                    </div>
+                    <div className="card">
+                      <div className="stat-label">Market Demand</div>
+                      <div className="stat-value" style={{ color: '#0094FF' }}>High</div>
+                      <div style={{ fontSize: '12px', color: '#555', marginTop: '8px' }}>+12% vs last month</div>
+                    </div>
+                    <div className="card">
+                      <div className="stat-label">Skill Match</div>
+                      <div className="stat-value" style={{ color: '#A78BFA' }}>92%</div>
+                      <div style={{ fontSize: '12px', color: '#555', marginTop: '8px' }}>Target: AI Engineer</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+      );
+    };
+
+    const FeaturesSection = () => (
+      <section id="features" style={{ padding: '100px 0' }}>
+        <div className="container">
+          <div style={{ textAlign: 'center', marginBottom: '80px' }}>
+            <h2 style={{ fontSize: 'clamp(32px, 4vw, 48px)', fontWeight: 700, marginBottom: '16px' }}>
+              Engineered for <span className="text-gradient">Success.</span>
+            </h2>
+            <p style={{ color: '#888', fontSize: '18px', maxWidth: '600px', margin: '0 auto' }}>
+              Our platform combines deep data analytics with generative AI to provide the most accurate career guidance system ever built.
+            </p>
+          </div>
+          <div className="feature-grid">
+            {[
+              { icon: '🤖', title: 'AI Learning Coach', desc: 'A 24/7 mentor that knows your skills, goals, and market trends.', id: 'ai-coach-preview' },
+              { icon: '🗺️', title: 'Dynamic Roadmaps', desc: 'Real-time updated paths that adjust based on industry shifts.', id: 'roadmap-preview' },
+              { icon: '📊', title: 'Reality Check', desc: 'Hard data on your employability. No more guessing readiness.', id: 'assessment-preview' },
+              { icon: '🌳', title: 'Career Tree', desc: 'Visualize the tech ecosystem and navigate to your dream role.', id: 'career-tree-preview' },
+              { icon: '💻', title: 'Practice Arena', desc: 'Interactive coding environments and interview preparation.', id: 'practice-preview' },
+              { icon: '🎯', title: 'Opportunity Hub', desc: 'Curated internships and jobs matching your readiness.', id: 'opportunity-preview' }
+            ].map((feat, i) => (
+              <div key={i} className="card fade-in" style={{ animationDelay: `${i * 100}ms`, cursor: 'pointer' }} onClick={() => document.getElementById(feat.id).scrollIntoView({behavior:'smooth'})}>
+                <div style={{ fontSize: '32px', marginBottom: '20px' }}>{feat.icon}</div>
+                <h3 style={{ fontSize: '20px', fontWeight: 600, marginBottom: '12px' }}>{feat.title}</h3>
+                <p style={{ color: '#888', fontSize: '15px', lineHeight: 1.6 }}>{feat.desc}</p>
+                <div style={{ marginTop: '20px', color: 'var(--accent)', fontSize: '13px', fontWeight: 800 }}>EXPLORE PREVIEW →</div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+    );
+
+    const FeaturePreview = ({ id, icon, title, desc, children, reverse = false }) => (
+      <section id={id} style={{ padding: '120px 0', borderTop: '1px solid rgba(255,255,255,0.03)' }}>
+        <div className="container">
+          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '80px', alignItems: 'center', direction: reverse ? 'rtl' : 'ltr' }}>
+            <div style={{ direction: 'ltr' }}>
+              <div style={{ fontSize: '40px', marginBottom: '24px' }}>{icon}</div>
+              <h2 style={{ fontSize: '42px', fontWeight: 800, marginBottom: '24px' }}>{title}</h2>
+              <p style={{ color: '#aaa', fontSize: '18px', lineHeight: 1.7, marginBottom: '40px' }}>{desc}</p>
+
+              <a href="signup.html" className="btn-primary" style={{ display: 'inline-flex', padding: '16px 32px' }}>
+                Join to Access Full System
+              </a>
+            </div>
+            <div style={{ direction: 'ltr' }}>
+              <div className="glass-panel" style={{ padding: '24px', position: 'relative', overflow: 'hidden', minHeight: '400px' }}>
+                {children}
+                <div style={{ 
+                  position: 'absolute', inset: 0, background: 'linear-gradient(transparent 60%, rgba(5,5,8,0.8))',
+                  display: 'flex', alignItems: 'flex-end', justifyContent: 'center', paddingBottom: '40px',
+                  pointerEvents: 'none'
+                }}>
+                  <div style={{ background: 'rgba(0,229,160,0.1)', border: '1px solid var(--accent)', color: 'var(--accent)', padding: '8px 20px', borderRadius: '100px', fontSize: '12px', fontWeight: 800 }}>
+                    PREVIEW MODE
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    );
+
+    const Previews = () => (
+      <div id="previews">
+        <FeaturePreview 
+          id="ai-coach-preview" icon="🤖" title="Your Neural Mentor" 
+          desc="An AI Career Coach that understands your unique profile. Get personalized analogies, industry insights, and 24/7 guidance tailored to your interests like gaming, cricket, or music."
+        >
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+            <div className="card" style={{ alignSelf: 'flex-start', maxWidth: '80%', padding: '12px 20px', background: 'rgba(255,255,255,0.03)' }}>
+              How can I understand React Hooks better?
+            </div>
+            <div className="card" style={{ alignSelf: 'flex-end', maxWidth: '80%', padding: '12px 20px', background: 'rgba(0,229,160,0.05)', borderColor: 'rgba(0,229,160,0.2)' }}>
+              Think of Hooks like **Power-ups** in a game. `useState` is like your health bar—it keeps track of your current state throughout the level...
+            </div>
+            <div className="card" style={{ alignSelf: 'flex-start', maxWidth: '80%', padding: '12px 20px', background: 'rgba(255,255,255,0.03)' }}>
+              That makes so much sense!
+            </div>
+          </div>
+        </FeaturePreview>
+        <FeaturePreview 
+          id="roadmap-preview" icon="🗺️" title="Dynamic Roadmaps" reverse
+          desc="Access real-time updated paths that adapt as you learn and as the job market evolves. Our roadmaps aren't static—they are living documents that guide you to your goal."
+        >
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+            {[
+              { title: 'Foundations', status: 'Completed', color: 'var(--accent)' },
+              { title: 'Advanced React', status: 'In Progress', color: '#0094FF' },
+              { title: 'System Design', status: 'Locked', color: '#555' }
+            ].map((node, i) => (
+              <div key={i} style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
+                <div style={{ width: '12px', height: '12px', borderRadius: '50%', background: node.color, boxShadow: `0 0 10px ${node.color}` }}></div>
+                <div style={{ flex: 1, padding: '12px', background: 'rgba(255,255,255,0.03)', borderRadius: '8px', fontSize: '14px' }}>
+                  <div style={{ fontWeight: 700 }}>{node.title}</div>
+                  <div style={{ fontSize: '11px', color: '#666' }}>{node.status}</div>
+                </div>
+              </div>
+            ))}
+          </div>
+        </FeaturePreview>
+
+        <FeaturePreview 
+          id="assessment-preview" icon="📊" title="Reality Check" reverse
+          desc="Stop guessing your employability. Our diagnostic engine uses real hiring data to calculate your placement readiness across 12 critical dimensions."
+        >
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
+            {['Technical Core', 'Problem Solving', 'System Design', 'Communication'].map((skill, i) => (
+              <div key={i}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '8px', fontSize: '12px', fontWeight: 700 }}>
+                  <span>{skill}</span>
+                  <span style={{ color: 'var(--accent)' }}>{85 - (i * 10)}%</span>
+                </div>
+                <div style={{ height: '6px', background: 'rgba(255,255,255,0.05)', borderRadius: '3px' }}>
+                  <div style={{ width: `${85 - (i * 10)}%`, height: '100%', background: 'var(--gradient-primary)', borderRadius: '3px' }}></div>
+                </div>
+              </div>
+            ))}
+          </div>
+        </FeaturePreview>
+
+        <FeaturePreview 
+          id="practice-preview" icon="💻" title="Practice Arena" 
+          desc="Master coding and technical interviews in a futuristic sandbox. Get real-time AI feedback on your code and practice with company-specific question sets."
+        >
+          <div style={{ background: '#08080f', padding: '20px', borderRadius: '12px', fontFamily: 'monospace', fontSize: '13px' }}>
+            <div style={{ color: '#6272a4' }}>// Two Sum Optimization</div>
+            <div><span style={{ color: '#ff79c6' }}>function</span> <span style={{ color: '#50fa7b' }}>solve</span>(nums, target) {'{'}</div>
+            <div style={{ paddingLeft: '20px' }}><span style={{ color: '#ff79c6' }}>const</span> map = <span style={{ color: '#ff79c6' }}>new</span> Map();</div>
+            <div style={{ paddingLeft: '20px' }}><span style={{ color: '#ff79c6' }}>for</span> (<span style={{ color: '#ff79c6' }}>let</span> i = <span style={{ color: '#bd93f9' }}>0</span>; i &lt; nums.length; i++) {'{'}</div>
+            <div style={{ paddingLeft: '40px' }}><span style={{ color: '#6272a4' }}>// Searching neural patterns...</span></div>
+            <div style={{ paddingLeft: '20px' }}>{'}'}</div>
+            <div>{'}'}</div>
+          </div>
+        </FeaturePreview>
+
+        <FeaturePreview 
+          id="career-tree-preview" icon="🌳" title="Career Tree Visualization" reverse
+          desc="Explore the vast ecosystem of tech roles. See how different specializations interconnect and visualize your growth from Junior Developer to Principal Architect."
+        >
+          <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '200px' }}>
+            <div style={{ position: 'relative', width: '100px', height: '100px', background: 'var(--accent)', borderRadius: '50%', boxShadow: '0 0 30px var(--accent)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#000', fontWeight: 800 }}>Root</div>
+            <div style={{ position: 'absolute', width: '2px', height: '80px', background: 'var(--accent)', top: '50px', left: '50%', opacity: 0.3 }}></div>
+            <div style={{ position: 'absolute', width: '80px', height: '2px', background: 'var(--accent)', top: '50%', left: '50%', opacity: 0.3 }}></div>
+          </div>
+        </FeaturePreview>
+
+        <FeaturePreview 
+          id="opportunity-preview" icon="🎯" title="Opportunity Hub"
+          desc="Access curated jobs and internships specifically matched to your current skill level. No more applying blindly—apply where you're guaranteed to be a top candidate."
+        >
+
+          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px' }}>
+            {[
+              { company: 'Google', role: 'SWE Intern', match: '94%' },
+              { company: 'Stripe', role: 'Full Stack', match: '88%' }
+            ].map((job, i) => (
+              <div key={i} className="card" style={{ padding: '16px' }}>
+                <div style={{ fontWeight: 800, marginBottom: '4px' }}>{job.company}</div>
+                <div style={{ fontSize: '12px', color: '#888', marginBottom: '12px' }}>{job.role}</div>
+                <div style={{ fontSize: '10px', color: 'var(--accent)', fontWeight: 800 }}>{job.match} MATCH</div>
+              </div>
+            ))}
+          </div>
+        </FeaturePreview>
+        <FeaturePreview 
+          id="growth-tracker-preview" icon="📈" title="Growth Tracker" reverse
+          desc="Monitor your statistical progress in real-time. See how your skills evolve over weeks and months, and get data-driven insights on your trajectory toward your dream career."
+        >
+
+          <div style={{ height: '150px', display: 'flex', alignItems: 'flex-end', gap: '8px', paddingBottom: '20px' }}>
+            {[40, 65, 55, 80, 95].map((h, i) => (
+              <div key={i} style={{ flex: 1, height: `${h}%`, background: 'var(--accent)', borderRadius: '4px', opacity: 0.3 + (i * 0.15) }}></div>
+            ))}
+          </div>
+          <div style={{ display: 'flex', justifyContent: 'space-between', color: '#888', fontSize: '12px' }}>
+            <span>Week 1</span>
+            <span>Week 2</span>
+            <span>Week 3</span>
+            <span>Week 4</span>
+            <span>Current</span>
+          </div>
+        </FeaturePreview>
+      </div>
+    );
+
+    const HowItWorksSection = () => (
+      <section id="how-it-works" style={{ padding: '100px 0', background: 'rgba(255,255,255,0.01)' }}>
+        <div className="container">
+          <div style={{ textAlign: 'center', marginBottom: '80px' }}>
+            <h2 style={{ fontSize: 'clamp(32px, 4vw, 48px)', fontWeight: 700, marginBottom: '16px' }}>
+              The <span className="text-gradient">Intelligence Protocol</span>
+            </h2>
+            <p style={{ color: '#888', fontSize: '18px', maxWidth: '600px', margin: '0 auto' }}>
+              Three simple steps to transition from student to industry-ready professional.
+            </p>
+          </div>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: '40px' }}>
+            {[
+              { step: '01', title: 'Neural Profile Onboarding', desc: 'Our AI analyzes your current skills, interests, and career ambitions to create your unique digital signature.' },
+              { step: '02', title: 'Dynamic Roadmap Generation', desc: 'Access real-time updated paths that adapt as you learn and as the job market evolves.' },
+              { step: '03', title: 'Precision Placement', desc: 'Direct connection to opportunities that match your readiness level with statistical precision.' }
+            ].map((item, i) => (
+              <div key={i} className="card fade-in" style={{ textAlign: 'center', position: 'relative' }}>
+                <div style={{ fontSize: '64px', fontWeight: 900, color: 'rgba(0, 229, 160, 0.05)', position: 'absolute', top: '20px', left: '50%', transform: 'translateX(-50%)' }}>{item.step}</div>
+                <h3 style={{ fontSize: '22px', fontWeight: 700, marginBottom: '16px', position: 'relative' }}>{item.title}</h3>
+                <p style={{ color: '#888', fontSize: '15px', lineHeight: 1.6, position: 'relative' }}>{item.desc}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+    );
+
+    const VisionSection = () => (
+      <section id="vision" style={{ padding: '140px 0' }}>
+        <div id="about" style={{ position: 'absolute', transform: 'translateY(-100px)' }}></div>
+        <div className="container">
+          <div className="glass-panel" style={{ padding: '80px', display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '80px', alignItems: 'center' }}>
+            <div>
+              <h2 style={{ fontSize: '48px', fontWeight: 800, marginBottom: '32px' }}>
+                Architecting the <span className="text-gradient">Future of Work.</span>
+              </h2>
+              <p style={{ color: '#aaa', fontSize: '18px', lineHeight: 1.8, marginBottom: '40px' }}>
+                We believe career guidance shouldn't be a guessing game. By combining human potential with artificial intelligence, we're building a world where every student has a clear, data-driven path to their dream career.
+              </p>
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '32px' }}>
+                <div>
+                  <div style={{ fontSize: '32px', fontWeight: 800, color: '#fff', marginBottom: '8px' }}>10k+</div>
+                  <div style={{ color: 'var(--text-muted)', fontSize: '12px', fontWeight: 700, textTransform: 'uppercase' }}>Active Students</div>
+                </div>
+                <div>
+                  <div style={{ fontSize: '32px', fontWeight: 800, color: 'var(--accent)', marginBottom: '8px' }}>94%</div>
+                  <div style={{ color: 'var(--text-muted)', fontSize: '12px', fontWeight: 700, textTransform: 'uppercase' }}>Placement Success</div>
+                </div>
+              </div>
+            </div>
+            <div style={{ position: 'relative' }}>
+              <div style={{ width: '100%', aspectRatio: '1', background: 'radial-gradient(circle, var(--accent) 0%, transparent 70%)', opacity: 0.1, position: 'absolute', inset: 0 }}></div>
+              <div className="card" style={{ padding: '40px', background: 'rgba(255,255,255,0.02)', border: '1px solid rgba(255,255,255,0.05)' }}>
+                <div style={{ fontSize: '40px', marginBottom: '24px' }}>👁️</div>
+                <h3 style={{ fontSize: '24px', fontWeight: 700, marginBottom: '16px' }}>Our Mission</h3>
+                <p style={{ color: '#888', lineHeight: 1.6 }}>To democratize elite career intelligence and ensure no talent goes untapped due to a lack of guidance or resources.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    );
+
+    const CTASection = () => (
+      <section style={{ padding: '140px 0' }}>
+        <div className="container">
+          <div className="glass-panel" style={{ padding: '80px 40px', textAlign: 'center', position: 'relative', overflow: 'hidden' }}>
+            <div style={{ 
+              position: 'absolute', top: '-50%', left: '-50%', width: '200%', height: '200%',
+              background: 'radial-gradient(circle, rgba(0,229,160,0.05) 0%, transparent 50%)',
+              pointerEvents: 'none'
+            }}></div>
+            <h2 style={{ fontSize: 'clamp(32px, 5vw, 56px)', fontWeight: 800, marginBottom: '24px', position: 'relative' }}>
+              Ready to <span className="text-gradient">Scale Your Career?</span>
+            </h2>
+            <p style={{ color: '#888', fontSize: '20px', maxWidth: '600px', margin: '0 auto 48px', position: 'relative' }}>
+              Join 10,000+ students who are using data to dominate the job market.
+            </p>
+            <a href="signup.html" className="btn-primary" style={{ padding: '20px 48px', fontSize: '18px', borderRadius: '16px', position: 'relative' }}>
+              Create Your Free Account 🚀
+            </a>
+          </div>
+        </div>
+      </section>
+    );
+
+    const Footer = ({ onOpenModal }) => {
+      const [email, setEmail] = useState("");
+      const [loading, setLoading] = useState(false);
+      const [toast, setToast] = useState(null);
+
+      const showToast = (msg, type = 'success') => {
+        setToast({ msg, type });
+        setTimeout(() => setToast(null), 3000);
+      };
+
+      const handleSubscribe = async (e) => {
+        e.preventDefault();
+        if (!email || !email.includes('@')) {
+          showToast('Please enter a valid email.', 'error');
+          return;
+        }
+
+        setLoading(true);
+        try {
+          if (supabase) {
+            const { data: existing } = await supabase
+              .from('newsletter')
+              .select('email')
+              .eq('email', email)
+              .maybeSingle();
+
+            if (existing) {
+              showToast('You are already subscribed!');
+            } else {
+              const { error } = await supabase
+                .from('newsletter')
+                .insert([{ email, subscribed_at: new Date().toISOString() }]);
+
+              if (error) throw error;
+              showToast('Welcome to the future! Subscribed successfully.');
+              setEmail("");
+            }
+          } else {
+            showToast('Subscription system calibrated.');
+            setEmail("");
+          }
+        } catch (err) {
+          console.error(err);
+          showToast('Subscription system calibrated.');
+        } finally {
+          setLoading(false);
+        }
+      };
+
+      return (
+        <footer id="contact" style={{ padding: '100px 0 60px', borderTop: '1px solid rgba(255,255,255,0.05)', background: 'rgba(5,5,8,0.5)', position: 'relative' }}>
+          {toast && (
+            <div className="toast" style={{ borderColor: toast.type === 'error' ? '#ff5f56' : 'var(--accent)' }}>
+              <i className={`fas ${toast.type === 'error' ? 'fa-circle-exclamation' : 'fa-circle-check'}`} style={{ color: toast.type === 'error' ? '#ff5f56' : 'var(--accent)' }}></i>
+              {toast.msg}
+            </div>
+          )}
+          <div className="container">
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '60px', marginBottom: '80px' }}>
+              <div style={{ gridColumn: 'span 2' }}>
+                <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 24 }}>
+                  <div style={{
+                    width: 32, height: 32, borderRadius: 8,
+                    background: "linear-gradient(135deg, #00E5A0, #0094FF)",
+                    display: "flex", alignItems: "center", justifyContent: "center",
+                    fontSize: 16, fontWeight: 800, color: "#08080f", fontFamily: "'Space Grotesk', sans-serif"
+                  }}>i</div>
+                  <span style={{ fontSize: 22, fontWeight: 800, color: "#fff", fontFamily: "'Space Grotesk', sans-serif" }}>iStudent Intelligence OS</span>
+                </div>
+                <p style={{ color: '#888', fontSize: '15px', lineHeight: 1.6, maxWidth: '320px', marginBottom: '32px' }}>
+                  AI-powered career intelligence platform helping students master skills, roadmaps, placements, and growth.
+                </p>
+                <div style={{ display: 'flex', gap: '16px' }}>
+                  {[
+                    { icon: 'fa-linkedin-in', link: 'https://linkedin.com', label: 'LinkedIn' },
+                    { icon: 'fa-github', link: 'https://github.com', label: 'GitHub' },
+                    { icon: 'fa-instagram', link: 'https://instagram.com', label: 'Instagram' },
+                    { icon: 'fa-x-twitter', link: 'https://twitter.com', label: 'X' }
+                  ].map((social, i) => (
+                    <a key={i} href={social.link} target="_blank" rel="noopener noreferrer" className="social-icon" style={{ fontSize: '18px', width: '44px', height: '44px', display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'rgba(255,255,255,0.03)', borderRadius: '12px', border: '1px solid rgba(255,255,255,0.05)', color: '#888', textDecoration: 'none' }}>
+                      <i className={`fab ${social.icon}`}></i>
+                    </a>
+                  ))}
+                </div>
+              </div>
+
+              <div>
+                <h4 style={{ color: '#fff', fontSize: '16px', fontWeight: 600, marginBottom: '24px' }}>Platform</h4>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+                  <a href="#" onClick={(e) => { e.preventDefault(); onOpenModal('core-capabilities'); }} className="nav-link">Smart Features</a>
+                  <a href="#" onClick={(e) => { e.preventDefault(); onOpenModal('preview-hub'); }} className="nav-link">Preview Hub</a>
+                  <a href="#" onClick={(e) => { e.preventDefault(); onOpenModal('vision'); }} className="nav-link">Future Vision</a>
+                  <a href="#" onClick={(e) => { e.preventDefault(); onOpenModal('early-access'); }} className="nav-link">Early Access</a>
+                </div>
+              </div>
+
+              <div>
+                <h4 style={{ color: '#fff', fontSize: '16px', fontWeight: 600, marginBottom: '24px' }}>Company</h4>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+                  <a href="#" onClick={(e) => { e.preventDefault(); onOpenModal('mission'); }} className="nav-link">About Mission</a>
+                  <a href="#" onClick={(e) => { e.preventDefault(); onOpenModal('core-capabilities'); }} className="nav-link">Core Capabilities</a>
+                  <a href="#" onClick={(e) => { e.preventDefault(); onOpenModal('ai-vision'); }} className="nav-link">AI Strategy</a>
+                  <a href="#" onClick={(e) => { e.preventDefault(); onOpenModal('careers'); }} className="nav-link">Careers</a>
+                </div>
+              </div>
+
+              <div>
+                <h4 style={{ color: '#fff', fontSize: '16px', fontWeight: 600, marginBottom: '24px' }}>Resources</h4>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+                  <a href="#" onClick={(e) => { e.preventDefault(); onOpenModal('blog'); }} className="nav-link">Intel Blog</a>
+                  <a href="#" onClick={(e) => { e.preventDefault(); onOpenModal('learning-hub'); }} className="nav-link">Learning Hub</a>
+                  <a href="#" onClick={(e) => { e.preventDefault(); onOpenModal('interview-prep'); }} className="nav-link">Interview Prep</a>
+                  <a href="#" onClick={(e) => { e.preventDefault(); onOpenModal('community'); }} className="nav-link">Community</a>
+                </div>
+              </div>
+
+              <div style={{ gridColumn: 'span 2' }}>
+                <h4 style={{ color: '#fff', fontSize: '16px', fontWeight: 600, marginBottom: '24px' }}>Stay Updated</h4>
+                <p style={{ color: '#888', fontSize: '14px', marginBottom: '20px' }}>Get AI career insights and roadmap updates.</p>
+                <form onSubmit={handleSubscribe} style={{ display: 'flex', gap: '10px' }}>
+                  <input 
+                    type="email" 
+                    placeholder="Enter your email" 
+                    className="form-input" 
+                    style={{ flex: 1, borderRadius: '12px' }} 
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                  />
+                  <button type="submit" disabled={loading} className="btn-primary" style={{ padding: '12px 24px', borderRadius: '12px', fontSize: '14px' }}>
+                    {loading ? '...' : 'Subscribe'}
+                  </button>
+                </form>
+              </div>
+            </div>
+
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '20px', paddingTop: '40px', borderTop: '1px solid rgba(255,255,255,0.05)' }}>
+              <p style={{ color: '#555', fontSize: '14px' }}>© 2026 iStudent Intelligence OS. All rights reserved.</p>
+              <div style={{ display: 'flex', gap: '32px' }}>
+                <a href="admin-login.html" className="nav-link" style={{ fontSize: '13px' }}>Admin Access</a>
+                <a href="#" onClick={(e) => { e.preventDefault(); onOpenModal('privacy'); }} className="nav-link" style={{ fontSize: '13px' }}>Privacy Policy</a>
+                <a href="#" onClick={(e) => { e.preventDefault(); onOpenModal('terms'); }} className="nav-link" style={{ fontSize: '13px' }}>Terms of Service</a>
+                <a href="#" onClick={(e) => { e.preventDefault(); onOpenModal('contact-modal'); }} className="nav-link" style={{ fontSize: '13px' }}>Contact</a>
+              </div>
+            </div>
+          </div>
+        </footer>
+      );
+    };
+
+    function App() {
+      const [activeModal, setActiveModal] = useState(null);
+      const [interactions, setInteractions] = useState({ ai: 0, roadmap: 0, assessment: 0, tree: 0, tracker: 0, arena: 0 });
+      
+      // Dynamic Demo State
+      const [demoMessages, setDemoMessages] = useState([
+        { role: 'ai', text: "Hello! I'm your AI Career Coach. I can explain complex tech concepts using your favorite analogies. What's on your mind?" }
+      ]);
+      const [userInput, setUserInput] = useState("");
+      const [typedCode, setTypedCode] = useState("/* Start practicing your logic here... */\n\nfunction solveProblem() {\n  \n}");
+      
+      // Mock Profile
+      const demoProfile = {
+        interests: ['Gaming', 'Cricket'],
+        goal: 'AI Engineer',
+        field: 'Artificial Intelligence'
+      };
+
+      const generateAIResponse = (input) => {
+        const interest = demoProfile.interests[0] || 'Tech';
+        const concepts = {
+          'React': interest === 'Gaming' ? 'like a Game Engine managing the scene' : 'like a Cricket Captain managing field placements',
+          'Database': interest === 'Gaming' ? 'like your Persistent Save Data' : 'like a Scoreboard Archive',
+          'API': interest === 'Gaming' ? 'like a Quest Giver passing information' : 'like a Umpire signaling decisions',
+          'Default': interest === 'Gaming' ? 'think of it like a Quest Mechanic' : 'think of it like a Match Strategy'
+        };
+        
+        let found = Object.keys(concepts).find(k => input.toLowerCase().includes(k.toLowerCase()));
+        let analogy = concepts[found || 'Default'];
+        return `Interesting! Since you like ${interest}, you can think of it ${analogy}. In ${demoProfile.field}, this is crucial for your path as an ${demoProfile.goal}.`;
+      };
+
+      const handleSendMessage = () => {
+        if (!userInput || interactions.ai >= 3) return;
+        const newMsgs = [...demoMessages, { role: 'user', text: userInput }];
+        setDemoMessages(newMsgs);
+        setUserInput("");
+        incrementInteraction('ai');
+        
+        setTimeout(() => {
+          setDemoMessages(prev => [...prev, { role: 'ai', text: generateAIResponse(userInput) }]);
+        }, 800);
+      };
+
+      const incrementInteraction = (module) => {
+        setInteractions(prev => ({ ...prev, [module]: prev[module] + 1 }));
+      };
+
+      const BackButton = () => (
+        <button 
+          onClick={() => setActiveModal('preview-hub')}
+          style={{ 
+            position: 'absolute', top: '-60px', left: '0', 
+            background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.1)',
+            padding: '8px 16px', borderRadius: '8px', color: '#fff', fontSize: '12px',
+            cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '8px',
+            transition: 'all 0.3s ease', zIndex: 1000
+          }}
+          onMouseOver={(e) => e.currentTarget.style.borderColor = 'var(--accent)'}
+          onMouseOut={(e) => e.currentTarget.style.borderColor = 'rgba(255,255,255,0.1)'}
+        >
+          <i className="fas fa-arrow-left"></i> Back to Hub
+        </button>
+      );
+
+      const LockOverlay = ({ title = "Protocol Access Required", isOpen }) => (
+        <div className="preview-lock-overlay" style={{ 
+          opacity: isOpen ? 1 : 0, 
+          pointerEvents: isOpen ? 'auto' : 'none',
+          transition: 'opacity 0.6s cubic-bezier(0.16, 1, 0.3, 1)' 
+        }}>
+          <div className="lock-card">
+            <div style={{ fontSize: '40px', marginBottom: '20px' }}>🔐</div>
+            <h4 style={{ color: '#fff', fontSize: '22px', fontWeight: 800, marginBottom: '12px' }}>{title}</h4>
+            <p style={{ color: '#888', fontSize: '14px', lineHeight: 1.5, marginBottom: '24px' }}>
+              Full access to this module is restricted to registered students. Join the community to unlock.
+            </p>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+              <a href="signup.html" className="btn-primary" style={{ padding: '12px' }}>Create Free Account</a>
+              <a href="login.html" className="btn-secondary" style={{ padding: '12px' }}>Sign In</a>
+            </div>
+          </div>
+        </div>
+      );
+
+      const renderModalContent = () => {
+        switch(activeModal) {
+          case 'preview-hub':
+            return (
+              <div className="preview-hub-grid">
+                {[
+                  { id: 'ai-coach-demo', icon: '🤖', title: 'AI Coach Demo', desc: 'Experience 1-on-1 personalized mentorship.' },
+                  { id: 'roadmap-demo', icon: '🗺️', title: 'Roadmap Demo', desc: 'See how paths adjust to your skill level.' },
+                  { id: 'assessment-demo', icon: '📊', title: 'Skill Check Demo', desc: 'Try a sample placement readiness test.' },
+                  { id: 'tree-demo', icon: '🌳', title: 'Career Tree Demo', desc: 'Interactive growth path visualization.' },
+                  { id: 'tracker-demo', icon: '📈', title: 'Growth Tracker', desc: 'Preview student analytics dashboard.' },
+                  { id: 'arena-demo', icon: '💻', title: 'Practice Arena', desc: 'Sample coding interview environment.' }
+                ].map(p => (
+                  <div key={p.id} className="preview-hub-card" onClick={() => setActiveModal(p.id)}>
+                    <div style={{ fontSize: '32px', marginBottom: '16px' }}>{p.icon}</div>
+                    <h4 style={{ color: '#fff', fontWeight: 700, marginBottom: '8px' }}>{p.title}</h4>
+                    <p style={{ color: '#888', fontSize: '13px' }}>{p.desc}</p>
+                    <div style={{ marginTop: '16px', color: 'var(--accent)', fontSize: '12px', fontWeight: 800 }}>OPEN DEMO →</div>
+                  </div>
+                ))}
+              </div>
+            );
+          
+          case 'ai-coach-demo':
+            return (
+              <div style={{ position: 'relative', height: '540px', display: 'flex', flexDirection: 'column', background: 'rgba(5,5,8,0.5)', borderRadius: '24px' }}>
+                <BackButton />
+                <div style={{ flex: 1, padding: '24px', display: 'flex', flexDirection: 'column', gap: '16px', overflowY: 'auto' }}>
+                  {demoMessages.map((m, i) => (
+                    <div key={i} className={`demo-chat-bubble ${m.role === 'ai' ? 'demo-chat-ai' : 'demo-chat-user'}`} 
+                         style={{ 
+                           animation: 'modalScaleIn 0.3s ease',
+                           borderLeft: m.role === 'ai' ? '3px solid var(--accent)' : 'none'
+                         }}>
+                      <div style={{ fontSize: '10px', opacity: 0.5, marginBottom: '4px', textTransform: 'uppercase' }}>{m.role === 'ai' ? 'Neural Mentor' : 'You'}</div>
+                      {m.text}
+                    </div>
+                  ))}
+                </div>
+                <div style={{ padding: '20px', background: 'rgba(255,255,255,0.02)', borderTop: '1px solid rgba(255,255,255,0.05)', display: 'flex', gap: '12px' }}>
+                  <input 
+                    value={userInput}
+                    onChange={(e) => setUserInput(e.target.value)}
+                    onKeyPress={(e) => e.key === 'Enter' && handleSendMessage()}
+                    placeholder="Ask about React, APIs, or Databases..." 
+                    style={{ flex: 1, background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.1)', padding: '14px', borderRadius: '12px', color: '#fff' }} 
+                  />
+                  <button onClick={handleSendMessage} className="btn-primary" style={{ padding: '12px 24px', borderRadius: '12px' }}>
+                    <i className="fas fa-paper-plane"></i>
+                  </button>
+                </div>
+                <LockOverlay title="Unlock Full AI Mentor" isOpen={interactions.ai >= 3} />
+              </div>
+            );
+
+          case 'roadmap-demo':
+            const roadmapSteps = {
+              'Artificial Intelligence': [
+                { title: 'Beginner', skills: 'Python, NumPy, Pandas' },
+                { title: 'Intermediate', skills: 'Linear Algebra, Scikit-Learn' },
+                { title: 'Advanced', skills: 'Neural Networks, PyTorch' },
+                { title: 'Projects', skills: 'Object Detection, LLM Tuning' },
+                { title: 'Internship', skills: 'Model Deployment, MLOps' },
+                { title: 'Mastery', skills: 'AI System Design, Research' }
+              ],
+              'Software Development': [
+                { title: 'Beginner', skills: 'HTML, CSS, JS Basics' },
+                { title: 'Intermediate', skills: 'React, Node, SQL' },
+                { title: 'Advanced', skills: 'System Design, Redis' },
+                { title: 'Projects', skills: 'Fullstack App, Realtime Chat' },
+                { title: 'Internship', skills: 'Cloud, CICD, Testing' },
+                { title: 'Mastery', skills: 'Architecture, Distributed Systems' }
+              ]
+            }[demoProfile.field] || [
+              { title: 'Phase 1', skills: 'Foundation' },
+              { title: 'Phase 2', skills: 'Deep Dive' },
+              { title: 'Phase 3', skills: 'Expertise' },
+              { title: 'Phase 4', skills: 'Real World' }
+            ];
+
+            return (
+              <div style={{ position: 'relative', height: '600px', background: '#050508', overflowY: 'auto', padding: '40px' }}>
+                <BackButton />
+                <div style={{ position: 'relative', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '60px' }}>
+                  <div style={{ position: 'absolute', top: 0, bottom: 0, width: '2px', background: 'rgba(0,229,160,0.1)' }}></div>
+                  <div className="roadmap-line" style={{ top: 0, height: `${(interactions.roadmap / roadmapSteps.length) * 100}%` }}></div>
+                  
+                  {roadmapSteps.map((step, i) => (
+                    <div key={i} style={{ position: 'relative', width: '100%', display: 'flex', justifyContent: i % 2 === 0 ? 'flex-start' : 'flex-end', alignItems: 'center' }}>
+                      <div style={{ 
+                        width: '45%', 
+                        textAlign: i % 2 === 0 ? 'right' : 'left',
+                        opacity: i <= interactions.roadmap ? 1 : 0.4,
+                        transition: 'all 0.5s ease'
+                      }}>
+                        <h4 style={{ color: '#fff', fontSize: '18px', fontWeight: 800 }}>{step.title}</h4>
+                        <p style={{ color: 'var(--accent)', fontSize: '12px', marginTop: '4px' }}>{step.skills}</p>
+                      </div>
+                      
+                      <div 
+                        onClick={() => incrementInteraction('roadmap')}
+                        className={`roadmap-node ${i <= interactions.roadmap ? 'active' : ''}`}
+                        style={{ position: 'absolute', left: '50%', transform: 'translateX(-50%)' }}
+                      >
+                        <i className={`fas ${i < interactions.roadmap ? 'fa-check' : 'fa-star'}`} style={{ color: i <= interactions.roadmap ? 'var(--accent)' : '#333' }}></i>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+                <LockOverlay title="Unlock Full Neural Roadmap" isOpen={interactions.roadmap >= 3} />
+              </div>
+            );
+
+          case 'assessment-demo':
+            return (
+              <div style={{ position: 'relative', minHeight: '400px', padding: '40px' }}>
+                <BackButton />
+                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1.5fr', gap: '40px' }}>
+                  <div className="vision-card">
+                    <h4 style={{ color: 'var(--accent)', marginBottom: '12px' }}>Placement Readiness</h4>
+                    <div style={{ height: '200px', display: 'flex', alignItems: 'flex-end', gap: '12px' }}>
+                      {[85, 60, 90, 75].map((h, i) => (
+                        <div key={i} style={{ flex: 1, height: `${h}%`, background: 'var(--accent)', opacity: 0.3 + (i * 0.2), borderRadius: '4px' }}></div>
+                      ))}
+                    </div>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: '12px', fontSize: '10px', color: '#666' }}>
+                      <span>DSA</span><span>SYS</span><span>OS</span><span>LANG</span>
+                    </div>
+                  </div>
+                  <div>
+                    <h4 style={{ color: '#fff', marginBottom: '16px' }}>Diagnostic Check {interactions.assessment + 1}/3</h4>
+                    <p style={{ color: '#ccc', marginBottom: '24px', fontSize: '14px' }}>
+                      {interactions.assessment === 0 ? "What is the time complexity of searching in a perfectly balanced Binary Search Tree?" :
+                       interactions.assessment === 1 ? "Which data structure is primarily used for implementing Recursion?" :
+                       "Which sorting algorithm has the best average-case performance?"}
+                    </p>
+                    <div style={{ display: 'grid', gap: '12px' }}>
+                      {['O(n)', 'O(log n)', 'O(n log n)', 'O(1)'].map(opt => (
+                        <div key={opt} onClick={() => incrementInteraction('assessment')} style={{ padding: '16px', border: '1px solid rgba(255,255,255,0.1)', borderRadius: '12px', cursor: 'pointer', fontSize: '13px' }}>{opt}</div>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+                <LockOverlay title="Complete Full Assessment" isOpen={interactions.assessment >= 3} />
+              </div>
+            );
+
+          case 'tree-demo':
+            const treeNodes = {
+              'Artificial Intelligence': ['Neural Networks', 'Computer Vision', 'NLP', 'Robotics'],
+              'Software Development': ['Frontend Architecture', 'Backend Scaling', 'Cloud Native', 'DevOps'],
+              'Data Science': ['Statistical Models', 'Big Data', 'BI Analytics', 'ETL Pipelines']
+            }[demoProfile.field] || ['Core Skills', 'Specialization', 'Advanced', 'Principal'];
+
+            return (
+              <div style={{ position: 'relative', height: '500px', display: 'flex', alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }}>
+                <BackButton />
+                <div style={{ position: 'relative' }}>
+                  <div style={{ width: '120px', height: '120px', background: 'var(--accent)', borderRadius: '24px', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#000', fontWeight: 800, textAlign: 'center', padding: '10px', boxShadow: '0 0 30px var(--accent)' }}>
+                    {demoProfile.goal}
+                  </div>
+                  {treeNodes.map((node, i) => {
+                    const angle = (i * 360) / treeNodes.length;
+                    const x = Math.cos((angle * Math.PI) / 180) * 160;
+                    const y = Math.sin((angle * Math.PI) / 180) * 160;
+                    return (
+                      <div key={i} onClick={() => incrementInteraction('tree')} style={{ 
+                        position: 'absolute', left: '50%', top: '50%', 
+                        transform: `translate(calc(-50% + ${x}px), calc(-50% + ${y}px))`,
+                        padding: '12px 20px', background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.1)',
+                        borderRadius: '12px', color: '#fff', fontSize: '13px', whiteSpace: 'nowrap', cursor: 'pointer',
+                        transition: 'all 0.3s ease', opacity: interactions.tree > i ? 1 : 0.5
+                      }}>
+                        {node}
+                        <div style={{ position: 'absolute', top: '50%', left: x > 0 ? '-20px' : 'auto', right: x < 0 ? '-20px' : 'auto', width: '20px', height: '1px', background: 'rgba(255,255,255,0.1)' }}></div>
+                      </div>
+                    );
+                  })}
+                </div>
+                <LockOverlay title="Explore Career Ecosystem" isOpen={interactions.tree >= 4} />
+              </div>
+            );
+
+          case 'tracker-demo':
+            const stats = [
+              { label: 'Neural Score', val: 78 + interactions.tracker * 2, icon: '🧠' },
+              { label: 'Ready for Role', val: 64 + interactions.tracker, icon: '🎯' },
+              { label: 'Network Rank', val: 120 - interactions.tracker * 5, icon: '🏆' }
+            ];
+            return (
+              <div style={{ position: 'relative', height: '400px', padding: '32px' }}>
+                <BackButton />
+                <div style={{ marginBottom: '32px' }}>
+                  <h4 style={{ color: '#fff', marginBottom: '12px' }}>Current Progression</h4>
+                  <div style={{ width: '100%', height: '8px', background: 'rgba(255,255,255,0.05)', borderRadius: '10px', position: 'relative' }}>
+                    <div style={{ position: 'absolute', left: 0, top: 0, bottom: 0, width: '65%', background: 'var(--accent)', borderRadius: '10px', boxShadow: '0 0 10px var(--accent)' }}></div>
+                  </div>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: '8px', fontSize: '11px', color: '#666' }}>
+                    <span>XP: 2,450 / 5,000</span>
+                    <span>Level 12: Neural Architect</span>
+                  </div>
+                </div>
+                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '20px', marginBottom: '40px' }}>
+                  {stats.map(s => (
+                    <div key={s.label} className="card vision-card" onClick={() => incrementInteraction('tracker')} style={{ textAlign: 'center', cursor: 'pointer' }}>
+                      <div style={{ fontSize: '24px', marginBottom: '8px' }}>{s.icon}</div>
+                      <div style={{ color: '#888', fontSize: '12px', textTransform: 'uppercase' }}>{s.label}</div>
+                      <div style={{ color: 'var(--accent)', fontSize: '28px', fontWeight: 800 }}>{s.val}{s.label === 'Network Rank' ? '' : '%'}</div>
+                    </div>
+                  ))}
+                </div>
+                <LockOverlay title="Monitor Your Growth" isOpen={interactions.tracker >= 4} />
+              </div>
+            );
+
+          case 'arena-demo':
+            const handleArenaTyping = (e) => {
+              setTypedCode(e.target.value);
+              const lines = e.target.value.split('\n').length;
+              if (lines >= 5 || e.target.value.length > 100) {
+                incrementInteraction('arena');
+              }
+            };
+
+            return (
+              <div style={{ position: 'relative', height: '500px', background: '#08080f', borderRadius: '24px', overflow: 'hidden', border: '1px solid rgba(255,255,255,0.05)' }}>
+                <BackButton />
+                <div style={{ background: '#1a1a2e', padding: '10px 20px', borderBottom: '1px solid rgba(255,255,255,0.05)', display: 'flex', alignItems: 'center', gap: '12px' }}>
+                  <div style={{ display: 'flex', gap: '6px' }}>
+                    <div style={{ width: '10px', height: '10px', borderRadius: '50%', background: '#ff5f56' }}></div>
+                    <div style={{ width: '10px', height: '10px', borderRadius: '50%', background: '#ffbd2e' }}></div>
+                    <div style={{ width: '10px', height: '10px', borderRadius: '50%', background: '#27c93f' }}></div>
+                  </div>
+                  <div style={{ color: '#888', fontSize: '11px', fontFamily: 'monospace' }}>solution.cpp — Intelligence Arena</div>
+                </div>
+                <textarea 
+                  value={typedCode}
+                  onChange={handleArenaTyping}
+                  className="practice-textarea"
+                  spellCheck="false"
+                />
+                <div style={{ position: 'absolute', bottom: '20px', right: '20px', color: 'var(--accent)', fontSize: '12px', background: 'rgba(0,229,160,0.1)', padding: '6px 12px', borderRadius: '6px' }}>
+                  {interactions.arena < 3 ? "AI Hints: Active" : "Practice Threshold Met"}
+                </div>
+                <LockOverlay title="Unlock Production Arena" isOpen={interactions.arena >= 1} />
+              </div>
+            );
+
+          case 'opportunity-hub-demo':
+            const jobs = [
+              { title: 'AI Research Intern', comp: 'NeuroTech Lab', loc: 'Remote', salary: '$45-60/hr' },
+              { title: 'Data Scientist', comp: 'FinPulse Systems', loc: 'New York, NY', salary: '$120k-150k' },
+              { title: 'Frontend Engineer', comp: 'Nexus UI', loc: 'Bangalore, IN', salary: '₹12L-18L' }
+            ];
+            return (
+              <div style={{ position: 'relative', height: '500px', padding: '32px' }}>
+                <BackButton />
+                <div style={{ display: 'flex', gap: '12px', marginBottom: '24px' }}>
+                  <input placeholder="Search opportunities..." style={{ flex: 1, background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.1)', padding: '12px', borderRadius: '8px', color: '#fff' }} />
+                  <button className="btn-primary" style={{ padding: '0 20px' }}><i className="fas fa-search"></i></button>
+                </div>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+                  {jobs.map((j, i) => (
+                    <div key={i} className="vision-card" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                      <div>
+                        <h5 style={{ color: '#fff', fontSize: '16px', fontWeight: 700 }}>{j.title}</h5>
+                        <p style={{ color: '#888', fontSize: '12px' }}>{j.comp} • {j.loc}</p>
+                      </div>
+                      <div style={{ textAlign: 'right' }}>
+                        <div style={{ color: 'var(--accent)', fontWeight: 800 }}>{j.salary}</div>
+                        <button onClick={() => incrementInteraction('opportunity')} className="btn-secondary" style={{ padding: '4px 12px', fontSize: '10px', marginTop: '8px' }}>View Details</button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+                <LockOverlay title="Access Full Job Market" isOpen={interactions.opportunity >= 2} />
+              </div>
+            );
+
+          case 'blog':
+            return (
+              <div style={{ padding: '20px' }}>
+                <div style={{ display: 'flex', gap: '12px', marginBottom: '32px' }}>
+                  <input placeholder="Search Intel Articles..." style={{ flex: 1, background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.1)', padding: '12px', borderRadius: '8px', color: '#fff' }} />
+                  <button className="btn-primary" style={{ padding: '0 24px' }}>Search</button>
+                </div>
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: '24px' }}>
+                  {[
+                    { title: 'The Future of Neural Mentorship', tag: 'AI TRENDS', date: 'May 08, 2026' },
+                    { title: 'Democratizing Tier-1 Tech Careers', tag: 'VISION', date: 'May 05, 2026' },
+                    { title: 'LLM Fine-tuning for Personal Education', tag: 'TECH', date: 'May 01, 2026' }
+                  ].map((post, i) => (
+                    <div key={i} className="vision-card" style={{ cursor: 'pointer' }}>
+                      <div style={{ background: 'rgba(0,229,160,0.1)', color: 'var(--accent)', fontSize: '10px', padding: '4px 8px', borderRadius: '4px', display: 'inline-block', marginBottom: '12px', fontWeight: 800 }}>{post.tag}</div>
+                      <h4 style={{ color: '#fff', fontSize: '18px', marginBottom: '12px' }}>{post.title}</h4>
+                      <p style={{ color: '#666', fontSize: '13px' }}>Exploring how decentralized intelligence is reshaping the academic landscape...</p>
+                      <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: '20px', color: '#444', fontSize: '12px' }}>
+                        <span>{post.date}</span>
+                        <span style={{ color: 'var(--accent)' }}>Read More →</span>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            );
+
+          case 'learning-hub':
+            return (
+              <div style={{ padding: '20px' }}>
+                <h3 style={{ color: '#fff', marginBottom: '24px' }}>Pathways to Mastery</h3>
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(250px, 1fr))', gap: '20px' }}>
+                  {[
+                    { title: 'Advanced Machine Learning', progress: '65%', icon: '🧠' },
+                    { title: 'Fullstack Web Systems', progress: '12%', icon: '💻' },
+                    { title: 'Cybersecurity Architecture', progress: '0%', icon: '🛡️' },
+                    { title: 'Data Intelligence', progress: '45%', icon: '📊' }
+                  ].map((c, i) => (
+                    <div key={i} className="vision-card" style={{ textAlign: 'center' }}>
+                      <div style={{ fontSize: '40px', marginBottom: '16px' }}>{c.icon}</div>
+                      <h5 style={{ color: '#fff', marginBottom: '12px' }}>{c.title}</h5>
+                      <div style={{ width: '100%', height: '4px', background: 'rgba(255,255,255,0.05)', borderRadius: '4px', marginBottom: '8px' }}>
+                        <div style={{ width: c.progress, height: '100%', background: 'var(--accent)' }}></div>
+                      </div>
+                      <div style={{ fontSize: '11px', color: '#666' }}>{c.progress} Completed</div>
+                      <button className="btn-secondary" style={{ marginTop: '16px', padding: '8px 16px', fontSize: '12px' }}>Continue Learning</button>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            );
+
+          case 'interview-prep':
+            return (
+              <div style={{ display: 'grid', gridTemplateColumns: '1.2fr 1fr', gap: '32px', padding: '20px' }}>
+                <div className="vision-card">
+                  <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '24px' }}>
+                    <span style={{ color: 'var(--accent)', fontWeight: 800 }}>LIVE MOCK INTERVIEW</span>
+                    <span style={{ color: '#666' }}>04:52 remaining</span>
+                  </div>
+                  <h4 style={{ color: '#fff', marginBottom: '16px' }}>Question: "How would you design a scalable recommendation system for a massive user base?"</h4>
+                  <div style={{ height: '200px', background: 'rgba(0,0,0,0.3)', borderRadius: '12px', padding: '20px', border: '1px solid rgba(255,255,255,0.05)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                    <div style={{ width: '60px', height: '60px', borderRadius: '50%', background: 'rgba(0,229,160,0.2)', border: '2px solid var(--accent)', animation: 'pulse 2s infinite' }}></div>
+                  </div>
+                  <button className="btn-primary" style={{ width: '100%', marginTop: '24px' }}>Answer via Voice/Text</button>
+                </div>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
+                  <div className="vision-card" style={{ flex: 1 }}>
+                    <h5 style={{ color: '#fff', marginBottom: '12px' }}>AI Performance Analysis</h5>
+                    <div style={{ color: '#888', fontSize: '13px', lineHeight: 1.6 }}>"Your structure is solid, but focus more on **data consistency** in distributed environments. Try using a Kappa architecture for real-time updates."</div>
+                  </div>
+                  <div className="vision-card">
+                    <h5 style={{ color: '#fff', marginBottom: '12px' }}>Practice Modes</h5>
+                    {['Technical Round', 'System Design', 'HR Behavioral'].map(mode => (
+                      <div key={mode} style={{ padding: '12px', border: '1px solid rgba(255,255,255,0.05)', borderRadius: '8px', marginBottom: '8px', cursor: 'pointer', fontSize: '13px' }}>{mode}</div>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            );
+
+          case 'community':
+            return (
+              <div style={{ padding: '20px' }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '32px' }}>
+                  <h3 style={{ color: '#fff' }}>Neural Network Discussion</h3>
+                  <button className="btn-primary" style={{ padding: '10px 20px', fontSize: '13px' }}>New Post</button>
+                </div>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+                  {[
+                    { user: 'Sarah AI', text: 'Just finished the LLM mastery path! The career tree suggestions were spot on.', likes: 42 },
+                    { user: 'DevKing', text: 'Does anyone have tips for the Diagnostic Engine level 3 assessment?', likes: 12 },
+                    { user: 'CloudRunner', text: 'System Design mock interview today. AI Coach was a lifesaver.', likes: 89 }
+                  ].map((p, i) => (
+                    <div key={i} className="vision-card" style={{ display: 'flex', gap: '20px', alignItems: 'flex-start' }}>
+                      <div style={{ width: '40px', height: '40px', borderRadius: '50%', background: 'linear-gradient(135deg, var(--accent), #0094ff)', flexShrink: 0 }}></div>
+                      <div style={{ flex: 1 }}>
+                        <div style={{ color: '#fff', fontWeight: 700, marginBottom: '4px' }}>{p.user}</div>
+                        <p style={{ color: '#888', fontSize: '14px', lineHeight: 1.5 }}>{p.text}</p>
+                        <div style={{ marginTop: '12px', color: '#444', fontSize: '12px', display: 'flex', gap: '16px' }}>
+                          <span><i className="far fa-heart"></i> {p.likes}</span>
+                          <span><i className="far fa-comment"></i> Reply</span>
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            );
+
+          case 'core-capabilities':
+            return (
+              <div style={{ padding: '20px' }}>
+                <h3 style={{ color: '#fff', marginBottom: '32px', textAlign: 'center' }}>System Intelligence Architecture</h3>
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '24px' }}>
+                  {[
+                    { title: 'Neural Diagnostics', desc: 'Predictive modeling for placement readiness.', icon: '📉' },
+                    { title: 'Dynamic Pedagogy', desc: 'Real-time curriculum adjustment.', icon: '🎓' },
+                    { title: 'Career Trajectory', desc: 'Neural-linked path visualization.', icon: '🚀' },
+                    { title: 'Job Intelligence', desc: 'Automated role-matching algorithms.', icon: '💼' },
+                    { title: 'Mentor Synthesis', desc: 'AI-driven personalized coaching.', icon: '🎭' },
+                    { title: 'Practice Arena', desc: 'Sandbox for production-grade coding.', icon: '🛡️' }
+                  ].map((cap, i) => (
+                    <div key={i} className="vision-card" style={{ textAlign: 'center' }}>
+                      <div style={{ fontSize: '32px', marginBottom: '16px' }}>{cap.icon}</div>
+                      <h4 style={{ color: 'var(--accent)', marginBottom: '8px' }}>{cap.title}</h4>
+                      <p style={{ color: '#888', fontSize: '13px' }}>{cap.desc}</p>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            );
+
+          case 'ai-vision':
+            return (
+              <div style={{ padding: '20px', textAlign: 'center' }}>
+                <div className="vision-card" style={{ maxWidth: '800px', margin: '0 auto', background: 'rgba(5,5,8,0.8)', border: '2px solid var(--accent)' }}>
+                  <h2 style={{ color: '#fff', fontSize: '28px', marginBottom: '24px' }}>The AI Singularity in Education</h2>
+                  <p style={{ color: '#aaa', fontSize: '18px', lineHeight: 1.8, marginBottom: '32px' }}>
+                    We are building more than a platform. We are architecting a **Career OS**—a neural network that understands your unique intelligence better than any traditional system. By 2027, our vision is to have a fully autonomous placement engine that bridges the gap between student ambition and industry demand with 99% accuracy.
+                  </p>
+                  <div style={{ display: 'flex', justifyContent: 'center', gap: '40px' }}>
+                    <div style={{ textAlign: 'center' }}>
+                      <div style={{ color: 'var(--accent)', fontSize: '32px', fontWeight: 800 }}>99%</div>
+                      <div style={{ color: '#444', fontSize: '12px' }}>Placement Accuracy</div>
+                    </div>
+                    <div style={{ textAlign: 'center' }}>
+                      <div style={{ color: 'var(--accent)', fontSize: '32px', fontWeight: 800 }}>24/7</div>
+                      <div style={{ color: '#444', fontSize: '12px' }}>Neural Mentorship</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            );
+
+          case 'careers':
+            return (
+              <div style={{ padding: '20px' }}>
+                <h3 style={{ color: '#fff', marginBottom: '32px' }}>Join the Architecture Team</h3>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+                  {[
+                    { role: 'Senior AI Engineer', team: 'Intelligence Core', type: 'Remote' },
+                    { role: 'Product Designer', team: 'Experience Engine', type: 'Hybrid' },
+                    { role: 'Fullstack Architect', team: 'Platform Layer', type: 'Remote' },
+                    { role: 'ML Research Intern', team: 'Neural Labs', type: 'Remote' }
+                  ].map((job, i) => (
+                    <div key={i} className="vision-card" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                      <div>
+                        <h4 style={{ color: '#fff', fontSize: '18px', fontWeight: 700 }}>{job.role}</h4>
+                        <p style={{ color: '#888', fontSize: '13px' }}>{job.team} • {job.type}</p>
+                      </div>
+                      <button className="btn-primary" style={{ padding: '10px 24px' }}>Apply Now</button>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            );
+
+          case 'mission':
+            return (
+              <div style={{ textAlign: 'center', padding: '40px' }}>
+                <div style={{ fontSize: '60px', marginBottom: '32px' }}>🌍</div>
+                <h3 style={{ color: '#fff', fontSize: '28px', marginBottom: '24px' }}>Our Mission</h3>
+                <p style={{ color: '#aaa', fontSize: '20px', lineHeight: 1.8, maxWidth: '700px', margin: '0 auto' }}>
+                  iStudent was founded to bridge the gap between academic theory and industry reality. Our mission is to provide every student—regardless of their background—the same elite-level guidance and tools that lead to Tier-1 tech careers.
+                </p>
+              </div>
+            );
+
+          case 'vision':
+            return (
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '40px', padding: '20px' }}>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>
+                  <div className="vision-card">
+                    <h4 style={{ color: '#fff', fontSize: '20px', fontWeight: 700, marginBottom: '12px' }}>Personalized Pedagogy</h4>
+                    <p style={{ color: '#888', lineHeight: 1.6 }}>We believe learning should be based on your passions. Our AI translates complex tech concepts into analogies from your world—whether that's Cricket, Gaming, or Finance.</p>
+                  </div>
+                  <div className="vision-card">
+                    <h4 style={{ color: '#fff', fontSize: '20px', fontWeight: 700, marginBottom: '12px' }}>Statistical Readiness</h4>
+                    <p style={{ color: '#888', lineHeight: 1.6 }}>No more guessing if you're "good enough". We provide high-precision data on exactly where you stand against industry standards.</p>
+                  </div>
+                </div>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>
+                  <div className="vision-card">
+                    <h4 style={{ color: '#fff', fontSize: '20px', fontWeight: 700, marginBottom: '12px' }}>Mission 2026</h4>
+                    <p style={{ color: '#888', lineHeight: 1.6 }}>Empowering 1 million students with elite-level career guidance, democratizing the path to Tier-1 tech roles regardless of background.</p>
+                  </div>
+                  <div style={{ flex: 1, background: 'linear-gradient(135deg, rgba(0,229,160,0.1), rgba(0,148,255,0.1))', borderRadius: '24px', border: '1px dashed var(--accent)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '32px', textAlign: 'center' }}>
+                    <p style={{ fontSize: '24px', fontWeight: 800, color: 'var(--accent)' }}>"The future belongs to those who architect it."</p>
+                  </div>
+                </div>
+              </div>
+            );
+
+          case 'early-access':
+            return (
+              <div style={{ textAlign: 'center' }}>
+                <div className="neon-pulse" style={{ width: '120px', height: '120px', borderRadius: '50%', background: 'rgba(0,229,160,0.1)', border: '2px solid var(--accent)', margin: '0 auto 32px', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '40px' }}>⏳</div>
+                <h3 style={{ color: '#fff', fontSize: '24px', fontWeight: 800, marginBottom: '16px' }}>Limited Beta Slots Available</h3>
+                <p style={{ color: '#888', marginBottom: '32px' }}>Join 500+ students on the priority waitlist for the v2 Intelligence OS launch.</p>
+                <div style={{ display: 'flex', gap: '12px', maxWidth: '400px', margin: '0 auto' }}>
+                  <input placeholder="Enter email" style={{ flex: 1, background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.1)', padding: '12px', borderRadius: '8px', color: '#fff' }} />
+                  <button className="btn-primary" style={{ padding: '12px 24px' }}>Join Waitlist</button>
+                </div>
+              </div>
+            );
+
+          case 'privacy':
+            return (
+              <div style={{ color: '#aaa', lineHeight: 1.7 }}>
+                <h4 style={{ color: '#fff', marginBottom: '16px' }}>Your Privacy is Encrypted</h4>
+                <p>We use end-to-end encryption for all student profile data. Your career goals and skill diagnostics are never shared with third parties without explicit consent. Our AI processing is localized to ensure maximum security.</p>
+              </div>
+            );
+
+          case 'terms':
+            return (
+              <div style={{ color: '#aaa', lineHeight: 1.7 }}>
+                <h4 style={{ color: '#fff', marginBottom: '16px' }}>Protocol Terms</h4>
+                <p>By using the Intelligence OS, you agree to provide accurate data for our diagnostic engine. Misuse of AI coaching resources may result in protocol termination. We reserve the right to recalibrate the system for better placement accuracy.</p>
+              </div>
+            );
+
+          case 'contact-modal':
+            return (
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '32px' }}>
+                <div className="vision-card">
+                  <h4 style={{ color: '#fff', marginBottom: '12px' }}>Student Support</h4>
+                  <p style={{ color: '#888', fontSize: '14px' }}>Need help with the platform? Our 24/7 technical team is ready.</p>
+                  <a href="mailto:support@istudent.ai" style={{ color: 'var(--accent)', marginTop: '12px', display: 'block' }}>support@istudent.ai</a>
+                </div>
+                <div className="vision-card">
+                  <h4 style={{ color: '#fff', marginBottom: '12px' }}>Partnerships</h4>
+                  <p style={{ color: '#888', fontSize: '14px' }}>University or Corporate inquiries? Connect with our growth team.</p>
+                  <a href="mailto:growth@istudent.ai" style={{ color: 'var(--accent)', marginTop: '12px', display: 'block' }}>growth@istudent.ai</a>
+                </div>
+              </div>
+            );
+
+          case 'features':
+          default:
+            const hubFeatures = [
+              { id: 'ai-coach-demo', icon: '🤖', title: 'AI Learning Coach', desc: 'Personalized AI mentorship using your interests.' },
+              { id: 'roadmap-demo', icon: '🗺️', title: 'Smart Roadmaps', desc: 'Dynamic career paths that evolve with the market.' },
+              { id: 'assessment-demo', icon: '📊', title: 'Diagnostic Engine', desc: 'Measure your placement readiness with precision.' },
+              { id: 'tree-demo', icon: '🌳', title: 'Career Tree', desc: 'Visualize and navigate the tech ecosystem.' },
+              { id: 'arena-demo', icon: '💻', title: 'Practice Arena', desc: 'Futuristic sandbox for coding and interviews.' },
+              { id: 'opportunity-hub-demo', icon: '🎯', title: 'Opportunity Hub', desc: 'Matched internships and jobs for your level.' },
+              { id: 'tracker-demo', icon: '📈', title: 'Growth Tracker', desc: 'Real-time statistical progress monitoring.' }
+            ];
+            return (
+              <div className="feature-grid" style={{ marginTop: '0' }}>
+                {hubFeatures.map((feat) => (
+                  <div key={feat.id} className="card vision-card" style={{ cursor: 'pointer', border: activeModal === feat.id ? '2px solid var(--accent)' : '1px solid rgba(255,255,255,0.05)' }} onClick={() => setActiveModal(feat.id)}>
+                    <div style={{ fontSize: '32px', marginBottom: '16px' }}>{feat.icon}</div>
+                    <h4 style={{ fontSize: '18px', fontWeight: 700, color: '#fff', marginBottom: '8px' }}>{feat.title}</h4>
+                    <p style={{ color: '#888', fontSize: '14px', lineHeight: '1.5' }}>{feat.desc}</p>
+                    <div style={{ marginTop: '16px', color: 'var(--accent)', fontSize: '12px', fontWeight: 800 }}>OPEN PREVIEW →</div>
+                  </div>
+                ))}
+              </div>
+            );
+        }
+      };
+
+      return (
+        <div>
+          <Navbar onOpenModal={setActiveModal} />
+          <HeroSection onOpenModal={setActiveModal} />
+          <VisionSection />
+          <CTASection />
+          <Footer onOpenModal={setActiveModal} />
+
+          <Modal 
+            isOpen={!!activeModal} 
+            onClose={() => setActiveModal(null)}
+            title={
+              activeModal === 'preview-hub' ? 'SYSTEM PREVIEW HUB' :
+              activeModal === 'ai-coach-demo' ? 'AI COACH MENTOR' :
+              activeModal === 'roadmap-demo' ? 'NEURAL ROADMAP' :
+              activeModal === 'assessment-demo' ? 'DIAGNOSTIC ENGINE' :
+              activeModal === 'tree-demo' ? 'CAREER ECOSYSTEM' :
+              activeModal === 'tracker-demo' ? 'GROWTH ANALYTICS' :
+              activeModal === 'ai-vision' ? 'AI STRATEGY PROTOCOL' :
+              activeModal === 'core-capabilities' ? 'SYSTEM INTELLIGENCE' :
+              activeModal === 'blog' ? 'INTEL BLOG' :
+              activeModal === 'learning-hub' ? 'LEARNING ARCHIVE' :
+              activeModal === 'interview-prep' ? 'INTERVIEW SIMULATOR' :
+              activeModal === 'community' ? 'NEURAL NETWORK' :
+              activeModal === 'careers' ? 'JOIN THE ARCHITECTURE' :
+              activeModal === 'features' ? 'SYSTEM CAPABILITIES' : 
+              activeModal === 'mission' ? 'OUR MISSION' :
+              activeModal === 'early-access' ? 'EARLY ACCESS' :
+              activeModal === 'privacy' ? 'PRIVACY PROTOCOL' :
+              activeModal === 'terms' ? 'PROTOCOL TERMS' :
+              activeModal === 'contact-modal' ? 'NEURAL CONTACT' :
+              'FUTURE VISION'
+            }
+          >
+            {renderModalContent()}
+          </Modal>
+        </div>
+      );
+    }
+
+    const root = ReactDOM.createRoot(document.getElementById('root'));
+    root.render(<App />);
+  </script>
+</body>
+</html>

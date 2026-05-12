@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>iStudent - System Broadcasts</title>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/template-ui.css">
+  <script type="module">
+    import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.9.0/firebase-app.js';
+    import { getAuth, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/10.9.0/firebase-auth.js';
+    import { firebaseConfig } from './js/firebase-config.js';
+    import { supabase } from './js/supabase-config.js';
+    import { setupLogout } from './js/shared-auth.js';
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+
+    onAuthStateChanged(auth, async (user) => {
+      if (!user) {
+        window.location.href = 'admin-login.html';
+        return;
+      }
+      const { data, error } = await supabase.from('students').select('role').eq('user_id', user.uid).single();
+      if (error || !data || data.role !== 'admin') {
+        window.location.href = 'student-dashboard.html';
+      }
+      setupLogout('logoutBtn', 'admin-login.html');
+      import('./js/shared-auth.js').then(m => m.initSidebarActive());
+    });
+  </script>
+  <style>
+    .announcement-item {
+      padding: 32px;
+      margin-bottom: 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .announcement-content {
+      flex: 1;
+    }
+    .announcement-meta {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+    }
+  </style>
+</head>
+<body>
+  <div class="bg-grid"></div>
+  <div class="glow-orb-1" style="background: rgba(255, 95, 86, 0.1);"></div>
+  <div class="glow-orb-2"></div>
+
+  <div class="dashboard-container">
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <a href="index.html" style="display: flex; align-items: center; gap: 12px; text-decoration: none;">
+          <div style="width: 32px; height: 32px; border-radius: 8px; background: linear-gradient(135deg, #FF5F56, #FFBD2E); display: flex; align-items: center; justify-content: center; font-size: 16px; font-weight: 800; color: #08080f; font-family: 'Space Grotesk'; transform: none !important;">i</div>
+          <span class="logo-text" style="transform: none !important; font-style: normal !important;">Admin</span>
+        </a>
+      </div>
+      <div class="sidebar-content">
+        <a href="admin-dashboard.html" class="sidebar-link"><i>📊</i> <span>Command Center</span></a>
+        <a href="admin-students.html" class="sidebar-link"><i>👥</i> <span>Student Directory</span></a>
+        <a href="admin-roadmaps.html" class="sidebar-link"><i>🗺️</i> <span>Architecture</span></a>
+        <a href="admin-opportunities.html" class="sidebar-link"><i>🎯</i> <span>Market Injection</span></a>
+        <a href="admin-analytics.html" class="sidebar-link"><i>📈</i> <span>Neural Insights</span></a>
+      </div>
+      <div style="padding: 32px; border-top: 1px solid var(--surface-border);">
+        <button id="logoutBtn" class="btn-secondary" style="width: 100%; border-color: rgba(255,95,86,0.2); color: #FF5F56; font-size: 14px; font-weight: 800;">TERMINATE SESSION</button>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <header style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 60px;">
+        <div class="fade-in">
+          <h1 class="display-font" style="font-size: 40px; font-weight: 800; margin-bottom: 8px;">System Broadcasts</h1>
+          <p style="color: var(--text-secondary);">Inject global alerts into the student neural network.</p>
+        </div>
+        <div class="glass-panel fade-in" style="padding: 10px 20px; display: flex; align-items: center; gap: 12px; border-radius: 14px; border-color: rgba(255,95,86,0.1);">
+          <div style="text-align: right;">
+            <div style="font-weight: 700; font-size: 13px; color: #fff;">Admin</div>
+            <div style="font-size: 10px; color: var(--text-muted); font-weight: 800; text-transform: uppercase;">Superuser Access</div>
+          </div>
+          <div style="width: 36px; height: 36px; border-radius: 10px; background: linear-gradient(135deg, #FF5F56, #FFBD2E); display: flex; align-items: center; justify-content: center; color: #000; font-weight: 800; font-family: 'Space Grotesk'; font-size: 16px;">A</div>
+        </div>
+      </header>
+
+      <div class="glass-panel fade-in" style="padding: 48px; margin-bottom: 48px;">
+        <h3 class="display-font" style="font-size: 24px; margin-bottom: 32px;">Initialize Global Broadcast</h3>
+        <form id="announcementForm">
+          <div class="form-group">
+            <label class="form-label">Alert Message</label>
+            <textarea id="message" class="form-input" style="height: 120px; resize: none;" placeholder="Enter system alert content..." required></textarea>
+          </div>
+          <div style="display: flex; justify-content: flex-end;">
+            <button type="submit" class="btn-primary" style="background: var(--gradient-purple);"><i>📢</i> Deploy Broadcast</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="fade-in">
+        <h3 class="display-font" style="font-size: 24px; margin-bottom: 32px;">Broadcast History</h3>
+        <div id="announcementList">
+          <!-- Data bound from admin-announcements.js -->
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script type="module" src="js/admin-announcements.js"></script>
+</body>
+</html>

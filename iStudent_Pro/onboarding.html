@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>iStudent - Personalize Your Journey</title>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/template-ui.css">
+  <style>
+    .onboarding-page {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 60px 24px;
+      position: relative;
+    }
+    .onboarding-card {
+      width: 100%;
+      max-width: 680px;
+      position: relative;
+      z-index: 10;
+    }
+    .interest-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+      gap: 12px;
+      margin-top: 20px;
+    }
+    .interest-btn {
+      background: rgba(255, 255, 255, 0.02);
+      border: 1px solid var(--surface-border);
+      padding: 16px;
+      border-radius: 12px;
+      color: var(--text-secondary);
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.2s;
+      font-weight: 600;
+      font-size: 14px;
+    }
+    .interest-btn:hover {
+      background: rgba(255, 255, 255, 0.05);
+      border-color: rgba(255, 255, 255, 0.1);
+    }
+    .interest-btn.selected {
+      background: rgba(0, 148, 255, 0.1);
+      border-color: var(--accent);
+      color: #fff;
+      box-shadow: 0 0 15px rgba(0, 148, 255, 0.2);
+    }
+    .step { display: none; }
+    .step.active { display: block; animation: msgFadeIn 0.5s ease; }
+    .form-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+    
+    @media (max-width: 600px) {
+      .form-grid-2 { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body class="onboarding-page">
+  <div class="bg-grid"></div>
+  <div class="glow-orb-1"></div>
+  <div class="glow-orb-2"></div>
+
+  <div class="onboarding-card">
+    <div style="text-align: center; margin-bottom: 48px;">
+      <div style="display: inline-flex; align-items: center; gap: 10px; margin-bottom: 24px;">
+        <div style="width: 32px; height: 32px; border-radius: 8px; background: var(--gradient-blue); display: flex; align-items: center; justify-content: center; font-size: 16px; font-weight: 800; color: #08080f; font-family: 'Space Grotesk'">i</div>
+        <span style="font-size: 24px; font-weight: 800; color: #fff; font-family: 'Space Grotesk'">Student</span>
+      </div>
+      <h1 class="display-font" style="font-size: 32px; font-weight: 700; margin-bottom: 12px;">Initialize Your Profile</h1>
+      <p style="color: var(--text-secondary); font-size: 16px;">Configure your career intelligence engine for maximum precision.</p>
+    </div>
+
+    <div class="glass-panel" style="padding: 48px;">
+      <div id="alertBox" class="alert"></div>
+
+      <form id="onboardingForm">
+        <!-- Step 1: Academic Profile -->
+        <div id="step1" class="step active">
+          <div class="form-grid-2">
+            <div class="form-group">
+              <label class="form-label">College Name</label>
+              <input type="text" id="college_name" class="form-input" placeholder="e.g. Stanford University" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Mobile Number</label>
+              <input type="tel" id="mobile_number" class="form-input" placeholder="+1..." required>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Degree Course</label>
+              <select id="course" class="form-input" required>
+                <option value="" disabled selected>Select Degree</option>
+                <option value="B.Tech / B.E.">B.Tech / B.E.</option>
+                <option value="BCA / B.Sc CS">BCA / B.Sc CS</option>
+                <option value="MCA / M.Tech">MCA / M.Tech</option>
+                <option value="MBA">MBA</option>
+                <option value="Diploma">Diploma</option>
+                <option value="Other">Other</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Major / Department</label>
+              <select id="department" class="form-input" required>
+                <option value="" disabled selected>Select Department</option>
+                <option value="Computer Science">Computer Science</option>
+                <option value="Software Engineering">Software Engineering</option>
+                <option value="Information Technology">Information Technology</option>
+                <option value="Electronics & Communication">Electronics & Communication</option>
+                <option value="Mechanical Engineering">Mechanical Engineering</option>
+                <option value="Civil Engineering">Civil Engineering</option>
+                <option value="Electrical Engineering">Electrical Engineering</option>
+                <option value="Data Science">Data Science</option>
+                <option value="Artificial Intelligence">Artificial Intelligence</option>
+                <option value="Cybersecurity">Cybersecurity</option>
+                <option value="Business Analytics">Business Analytics</option>
+                <option value="Information Systems">Information Systems</option>
+                <option value="Computer Engineering">Computer Engineering</option>
+                <option value="Other">Other</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Current Academic Year</label>
+              <select id="current_year" class="form-input" required>
+                <option value="" disabled selected>Select Year</option>
+                <option value="1st Year">1st Year</option>
+                <option value="2nd Year">2nd Year</option>
+                <option value="3rd Year">3rd Year</option>
+                <option value="4th Year">4th Year</option>
+                <option value="Graduated">Graduated</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">City of Residence</label>
+              <input type="text" id="city" class="form-input" placeholder="e.g. San Francisco" required>
+            </div>
+          </div>
+          <button type="button" class="btn-primary" style="width: 100%; justify-content: center; margin-top: 12px;" onclick="nextStep(2)">
+            Proceed to Personalization →
+          </button>
+        </div>
+
+        <!-- Step 2: Interests & Ambitions -->
+        <div id="step2" class="step">
+          <div class="form-group">
+            <label class="form-label">Neural Tuning (Interests)</label>
+            <p style="font-size: 13px; color: var(--text-secondary); margin-bottom: 20px; line-height: 1.5;">Select activities you enjoy. Our AI Coach will use these to build intuitive analogies for complex tech topics.</p>
+            <div class="interest-grid" id="interestGrid">
+              <div class="interest-btn" data-interest="Cricket">🏏 Cricket</div>
+              <div class="interest-btn" data-interest="Gaming">🎮 Gaming</div>
+              <div class="interest-btn" data-interest="Art">🎨 Digital Art</div>
+              <div class="interest-btn" data-interest="Music">🎵 Music Prod</div>
+              <div class="interest-btn" data-interest="Finance">💼 Finance</div>
+              <div class="interest-btn" data-interest="Robotics">🤖 Robotics</div>
+              <div class="interest-btn" data-interest="Storytelling">📚 Storytelling</div>
+              <div class="interest-btn" data-interest="Cooking">🍳 Cooking</div>
+            </div>
+          </div>
+          
+          <div class="form-grid-2" style="margin-top: 32px;">
+            <div class="form-group">
+              <label class="form-label">Target Career Goal</label>
+              <select id="career_goal" class="form-input" required>
+                <option value="" disabled selected>Select Career Goal</option>
+                <option value="AI Engineer">AI Engineer</option>
+                <option value="Data Scientist">Data Scientist</option>
+                <option value="Software Engineer">Software Engineer</option>
+                <option value="Product Manager">Product Manager</option>
+                <option value="UX Designer">UX Designer</option>
+                <option value="Cloud Architect">Cloud Architect</option>
+                <option value="Cybersecurity Analyst">Cybersecurity Analyst</option>
+                <option value="Research / Academia">Research / Academia</option>
+                <option value="Other">Other</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Specific Field of Interest</label>
+              <select id="field_of_interest" class="form-input" required>
+                <option value="" disabled selected>Select Field of Interest</option>
+                <option value="Artificial Intelligence">Artificial Intelligence</option>
+                <option value="Machine Learning">Machine Learning</option>
+                <option value="Web Development">Web Development</option>
+                <option value="Mobile Development">Mobile Development</option>
+                <option value="Data Science">Data Science</option>
+                <option value="Cloud Computing">Cloud Computing</option>
+                <option value="Cybersecurity">Cybersecurity</option>
+                <option value="Blockchain">Blockchain</option>
+                <option value="UX/UI Design">UX/UI Design</option>
+                <option value="DevOps">DevOps</option>
+                <option value="Embedded Systems">Embedded Systems</option>
+                <option value="Other">Other</option>
+              </select>
+            </div>
+          </div>
+          
+          <div style="display: flex; gap: 16px; margin-top: 32px;">
+            <button type="button" class="btn-secondary" style="flex: 1; justify-content: center;" onclick="nextStep(1)">← Back</button>
+            <button type="submit" id="submitBtn" class="btn-primary" style="flex: 2; justify-content: center;">
+              Launch Dashboard 🚀
+            </button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script type="module" src="js/onboarding.js"></script>
+  <script>
+    function nextStep(step) {
+      document.querySelectorAll('.step').forEach(el => el.classList.remove('active'));
+      document.getElementById('step' + step).classList.add('active');
+      window.scrollTo(0,0);
+    }
+
+    // Interest Selection Logic
+    document.querySelectorAll('.interest-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        btn.classList.toggle('selected');
+      });
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>iStudent - Reality Check Diagnostic</title>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/template-ui.css">
+  <script type="module">
+    import { setupLogout, protectRoute } from './js/shared-auth.js';
+    protectRoute('student');
+    setupLogout('logoutBtn', 'index.html');
+  </script>
+  <style>
+    .reality-grid {
+      display: grid;
+      gap: 22px;
+      grid-template-columns: 1fr;
+    }
+    .reality-panel {
+      background: rgba(255,255,255,0.02);
+      border: 1px solid #1a1a2e;
+      border-radius: 24px;
+      padding: 24px;
+      min-height: 120px;
+    }
+    .reality-panel.wide {
+      grid-column: 1 / -1;
+    }
+    .reality-header {
+      padding: 34px 30px;
+      margin-bottom: 28px;
+      border-radius: 26px;
+      background: radial-gradient(circle at top left, rgba(167,139,250,0.12), transparent 55%);
+    }
+    .reality-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 22px;
+    }
+    .reality-tab {
+      padding: 10px 18px;
+      border-radius: 999px;
+      border: 1px solid #222;
+      background: rgba(255,255,255,0.02);
+      color: #888;
+      cursor: pointer;
+      font-size: 12px;
+      font-family: 'DM Sans',sans-serif;
+      font-weight: 500;
+      transition: all 0.25s;
+      white-space: nowrap;
+    }
+    .reality-tab.active {
+      background: rgba(255,255,255,0.08);
+      border-color: currentColor;
+      color: inherit;
+    }
+    .stat-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+    .stat-card {
+      border-radius: 18px;
+      background: rgba(255,255,255,0.02);
+      border: 1px solid #1a1a2e;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 128px;
+    }
+    .stat-card .label { color: #999; font-size: 11px; text-transform: uppercase; letter-spacing: 0.14em; margin-bottom: 8px; }
+    .stat-card .value { font-family: 'Sora',sans-serif; font-size: 24px; font-weight: 800; color: #fff; }
+    .stat-card .sub { color: #666; font-size: 11px; margin-top: 6px; }
+    .funnel-bar {
+      height: 10px;
+      background: #111;
+      border-radius: 6px;
+      overflow: hidden;
+    }
+    .benchmark-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+    }
+    .benchmark-card {
+      background: rgba(255,255,255,0.025);
+      border-radius: 18px;
+      border: 1px solid rgba(255,255,255,0.06);
+      padding: 18px;
+    }
+    .benchmark-card header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+    .benchmark-card .badge {
+      font-size: 13px;
+      font-weight: 700;
+      font-family: 'Sora',sans-serif;
+    }
+    .bench-skill { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+    .bench-dot { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; }
+    .label-pill { display: inline-flex; align-items: center; gap: 6px; color: #999; font-size: 11px; font-family: 'DM Sans',sans-serif; margin-bottom: 14px; }
+    .mini-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px; }
+    .section-title { color: #555; font-size: 10px; font-family: 'DM Sans',sans-serif; letter-spacing: 0.8px; margin-bottom: 14px; text-transform: uppercase; }
+    .pulse-dot { width: 6px; height: 6px; border-radius: 50%; animation: pulse 2s infinite; }
+    @keyframes fadeUp { from{opacity:0;transform:translateY(20px)} to{opacity:1;transform:translateY(0)} }
+    @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.4} }
+    @media (max-width: 1180px) { .stat-grid { grid-template-columns: 1fr 1fr; } .mini-grid { grid-template-columns: 1fr; } .benchmark-grid { grid-template-columns: 1fr; } }
+    @media (max-width: 780px) { .stat-grid { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <div class="bg-grid"></div>
+  <div class="glow-orb-1"></div>
+  <div class="glow-orb-2"></div>
+
+  <div class="dashboard-container">
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <a href="index.html" style="display: flex; align-items: center; gap: 10px; text-decoration: none;">
+          <div style="width: 28px; height: 28px; border-radius: 6px; background: var(--gradient-blue); display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 800; color: #08080f; font-family: 'Space Grotesk'">i</div>
+          <span class="logo-text">Student</span>
+        </a>
+      </div>
+      <div class="sidebar-content">
+        <a href="student-dashboard.html" class="sidebar-link"><i>🏠</i> <span>Dashboard</span></a>
+        <a href="ai-learning.html" class="sidebar-link"><i>🤖</i> <span>AI Coach</span></a>
+        <a href="roadmap.html" class="sidebar-link"><i>🗺️</i> <span>My Roadmap</span></a>
+        <a href="practice.html" class="sidebar-link"><i>💻</i> <span>Practice</span></a>
+        <a href="assessment.html" class="sidebar-link"><i>📝</i> <span>Assessments</span></a>
+        <a href="reality-check.html" class="sidebar-link"><i>👁️</i> <span>Reality Check</span></a>
+        <a href="career-tree.html" class="sidebar-link"><i>🌳</i> <span>Career Tree</span></a>
+        <a href="opportunity-hub.html" class="sidebar-link"><i>🎯</i> <span>Opportunity Hub</span></a>
+        <a href="growth-tracker.html" class="sidebar-link"><i>📈</i> <span>Growth Tracker</span></a>
+      </div>
+      <div style="padding: 24px; border-top: 1px solid var(--surface-border);">
+        <button id="logoutBtn" class="btn-secondary" style="width: 100%; border-color: rgba(255,255,255,0.05);">Sign Out</button>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <div id="realityRoot"></div>
+    </main>
+  </div>
+
+  <script type="module" src="js/reality-check.js"></script>
+</body>
+</html>

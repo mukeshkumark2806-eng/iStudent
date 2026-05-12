@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>iStudent - Skill Assessment</title>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/template-ui.css">
+  <script type="module">
+    import { setupLogout, protectRoute } from './js/shared-auth.js';
+    protectRoute('student');
+    setupLogout('logoutBtn', 'index.html');
+  </script>
+  <style>
+    .assessment-container {
+      max-width: 900px;
+      margin: 0 auto;
+    }
+    .question-card {
+      padding: 60px;
+      margin-bottom: 40px;
+    }
+    .option-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+      margin-top: 32px;
+    }
+    .option-item {
+      padding: 24px 32px;
+      background: rgba(255, 255, 255, 0.02);
+      border: 1px solid var(--surface-border);
+      border-radius: 20px;
+      cursor: pointer;
+      transition: all 0.3s;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      font-size: 16px;
+      font-weight: 500;
+    }
+    .option-item:hover {
+      background: rgba(255, 255, 255, 0.05);
+      border-color: rgba(255, 255, 255, 0.2);
+      transform: translateX(8px);
+    }
+    .option-item.selected {
+      background: rgba(0, 229, 160, 0.08);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+    .option-indicator {
+      width: 24px; height: 24px; border-radius: 50%;
+      border: 2px solid var(--surface-border-light);
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+    }
+    .option-item.selected .option-indicator {
+      border-color: var(--accent);
+      background: var(--accent);
+    }
+    
+    .assessment-nav {
+      display: flex; justify-content: space-between; align-items: center;
+    }
+  </style>
+</head>
+<body>
+  <div class="bg-grid"></div>
+  <div class="glow-orb-1"></div>
+  <div class="glow-orb-2"></div>
+
+  <div class="dashboard-container">
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <a href="index.html" style="display: flex; align-items: center; gap: 12px; text-decoration: none;">
+          <div style="width: 32px; height: 32px; border-radius: 8px; background: var(--gradient-blue); display: flex; align-items: center; justify-content: center; font-size: 16px; font-weight: 800; color: #08080f; font-family: 'Space Grotesk'">i</div>
+          <span class="logo-text">Student</span>
+        </a>
+      </div>
+      <div class="sidebar-content">
+        <a href="student-dashboard.html" class="sidebar-link"><i>🏠</i> <span>Dashboard</span></a>
+        <a href="ai-learning.html" class="sidebar-link"><i>🤖</i> <span>AI Coach</span></a>
+        <a href="roadmap.html" class="sidebar-link"><i>🗺️</i> <span>My Roadmap</span></a>
+        <a href="practice.html" class="sidebar-link"><i>💻</i> <span>Practice</span></a>
+        <a href="assessment.html" class="sidebar-link"><i>📝</i> <span>Assessments</span></a>
+        <a href="reality-check.html" class="sidebar-link"><i>👁️</i> <span>Reality Check</span></a>
+        <a href="career-tree.html" class="sidebar-link"><i>🌳</i> <span>Career Tree</span></a>
+        <a href="opportunity-hub.html" class="sidebar-link"><i>🎯</i> <span>Opportunity Hub</span></a>
+        <a href="growth-tracker.html" class="sidebar-link"><i>📈</i> <span>Growth Tracker</span></a>
+      </div>
+      <div style="padding: 32px; border-top: 1px solid var(--surface-border);">
+        <button id="logoutBtn" class="btn-secondary" style="width: 100%; border-color: rgba(255,255,255,0.05); font-size: 14px;">Sign Out</button>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <header style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 60px;">
+        <div class="fade-in">
+          <h1 class="display-font" style="font-size: 40px; font-weight: 800; margin-bottom: 8px;">Neural Skill Probe</h1>
+          <p style="color: var(--text-secondary);">Calibrating your skill level against industry-standard benchmarks.</p>
+        </div>
+        <div style="display: flex; align-items: center; gap: 24px;">
+          <div id="quizTimer" class="glass-panel fade-in" style="padding: 16px 24px; font-weight: 800; font-family: 'Space Grotesk'; color: var(--accent-red); font-size: 20px;">
+            --:--
+          </div>
+          <div class="glass-panel fade-in" style="padding: 10px 20px; display: flex; align-items: center; gap: 12px; border-radius: 14px;">
+            <div style="text-align: right;">
+              <div id="studentNameTop" style="font-weight: 700; font-size: 13px;">Loading...</div>
+              <div style="font-size: 10px; color: var(--text-muted); font-weight: 800; text-transform: uppercase;">Authenticated</div>
+            </div>
+            <div id="avatarInitial" style="width: 36px; height: 36px; border-radius: 10px; background: var(--gradient-blue); display: flex; align-items: center; justify-content: center; color: #000; font-weight: 800; font-family: 'Space Grotesk'; font-size: 16px;">S</div>
+          </div>
+        </div>
+      </header>
+
+      <div class="assessment-container fade-in">
+        <div id="startScreen" class="glass-panel question-card" style="text-align: center;">
+          <h2 class="display-font" style="font-size: 32px; margin-bottom: 24px;">Neural Assessment Ready</h2>
+          <p style="color: var(--text-secondary); margin-bottom: 40px;">This 10-question probe will calibrate your technical aptitude and market readiness score. Ensure your environment is distraction-free.</p>
+          <button id="startBtn" class="btn-primary" style="margin: 0 auto; padding: 16px 48px;">INITIALIZE PROBE</button>
+        </div>
+
+        <div id="quizScreen" class="glass-panel question-card" style="display: none;">
+          <div class="assessment-nav" style="margin-bottom: 40px;">
+            <span id="qCategory" class="badge badge-purple">CATEGORY</span>
+            <span id="questionNum" style="font-size: 14px; color: var(--text-muted); font-weight: 700;">Question 1 of 10</span>
+          </div>
+          <div style="width: 100%; height: 4px; background: rgba(255,255,255,0.05); border-radius: 2px; margin-bottom: 40px; overflow: hidden;">
+            <div id="quizProgress" style="height: 100%; width: 10%; background: var(--gradient-primary); transition: width 0.4s ease;"></div>
+          </div>
+          <h2 id="qText" class="display-font" style="font-size: 28px; line-height: 1.4; margin-bottom: 48px;">Loading question trajectory...</h2>
+          <div id="optionsGrid" class="option-grid">
+            <!-- Options loaded from assessment.js -->
+          </div>
+          <div style="display: flex; justify-content: flex-end; margin-top: 60px;">
+            <button id="nextBtn" class="btn-primary" style="padding: 14px 40px;" disabled>NEXT SEQUENCE</button>
+          </div>
+        </div>
+
+        <div id="resultScreen" class="glass-panel question-card" style="display: none; text-align: center;">
+          <div style="width: 100px; height: 100px; border-radius: 50%; background: rgba(0, 229, 160, 0.1); border: 2px solid var(--accent); display: flex; align-items: center; justify-content: center; margin: 0 auto 32px; font-size: 32px;">🏆</div>
+          <h2 class="display-font" style="font-size: 36px; margin-bottom: 12px;">Calibration Complete</h2>
+          <p style="color: var(--text-secondary); margin-bottom: 40px;">Your neural skill profile has been updated in the global student matrix.</p>
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-bottom: 48px;">
+            <div class="glass-panel" style="padding: 24px;">
+              <div style="font-size: 12px; color: var(--text-muted); font-weight: 800; text-transform: uppercase; margin-bottom: 8px;">Aptitude Score</div>
+              <div id="finalScore" style="font-size: 32px; font-weight: 800; color: #fff;">0</div>
+            </div>
+            <div class="glass-panel" style="padding: 24px;">
+              <div style="font-size: 12px; color: var(--text-muted); font-weight: 800; text-transform: uppercase; margin-bottom: 8px;">Skill Level</div>
+              <div id="skillLevelLabel" style="font-size: 32px; font-weight: 800; color: var(--accent);">--</div>
+            </div>
+          </div>
+          <button onclick="location.href='student-dashboard.html'" class="btn-secondary" style="margin: 0 auto; padding: 14px 40px;">RETURN TO COMMAND CENTER</button>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script type="module" src="js/assessment.js"></script>
+</body>
+</html>
